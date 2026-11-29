@@ -2,7 +2,7 @@ import Reveal from "./Reveal";
 
 const STATS = [
   { value: "71%", label: "of Earth's surface is ocean" },
-  { value: "5", label: "layers, each with its own light" },
+  { value: "5", label: "layers, from sunlight to darkness" },
   { value: "11,000 m", label: "to the deepest trenches" },
   { value: "80%+", label: "of the ocean is still unexplored" },
 ];
