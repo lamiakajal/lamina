@@ -55,8 +55,10 @@ Settings: **1920 x 1080, 16:9, 6 to 8 seconds, slow camera, no text.** Ask for a
 | File | Where it is used | Prompt |
 |---|---|---|
 | `hero-surface.mp4` [START] | Top of the page | Cinematic shot looking straight up from just below the ocean surface, bright turquoise water, soft shafts of sunlight, slow gentle ripples and caustic light patterns drifting, a few tiny bubbles rising, shallow depth of field, shot on an ARRI Alexa with a wide lens, natural colour, seamless loop. Audio: soft underwater hum with faint bubbles |
-| `marine-snow.mp4` | Deep zones overlay | Pure black background, tiny pale particles drifting slowly downward like marine snow in deep water, soft focus, very subtle, macro lens, seamless loop. Audio: deep low underwater rumble |
-| `biolight.mp4` | Deep zones overlay | Pure black background, small drifting points of cyan, green and violet bioluminescent light twinkling slowly in deep water, soft glow, macro lens, seamless loop. Audio: faint high shimmering tones |
+| `water-twilight.mp4` | Twilight zone | Open ocean water seen from inside, deep clear blue, soft sunlight rays fading from the top, a slow shimmer of light across empty water, nothing in the frame but clear blue water getting darker toward the bottom. Perfectly clean water, no particles, no debris, static camera, seamless loop |
+| `water-midnight.mp4` | Midnight zone | Deep ocean water seen from inside, dark navy blue, the faintest glow from above, smooth empty water with a very slow light shift. Perfectly clean water, no particles, static camera, seamless loop |
+| `water-abyss.mp4` | Abyss and trench | Almost black deep-sea water, deep indigo fading to black, an extremely faint slow pulse of blue light far away. Perfectly clean water, no particles, static camera, seamless loop |
+| `reef.mp4` | Sunlight zone | A bright shallow coral reef with sunbeams, small reef fish, clear turquoise water, slow camera drift, seamless loop |
 | `sunbeams.mp4` | Optional | Underwater sunbeams cutting diagonally through clear blue water, particles floating in the light, slow motion, cinematic, seamless loop |
 
 For a preview GIF (for the README), export a 5 second clip of the hero at 800 px wide, 12 fps.
