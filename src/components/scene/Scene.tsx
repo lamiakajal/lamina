@@ -15,9 +15,9 @@ export default function Scene() {
     <Canvas
       dpr={[1, low ? 1.25 : 1.75]}
       camera={{ fov: 55, near: 0.1, far: 140, position: [0, -1.5, 10] }}
-      gl={{ antialias: !low, powerPreference: "high-performance" }}
+      gl={{ antialias: !low, powerPreference: "high-performance", alpha: true }}
+      onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
     >
-      <color attach="background" args={["#1796b3"]} />
       <fogExp2 attach="fog" args={["#1796b3", 0.018]} />
 
       <Rig />

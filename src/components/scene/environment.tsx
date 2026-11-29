@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { mulberry32 } from "@/lib/rand";
 import { pointer, store } from "@/lib/store";
+import { hasVideo } from "@/lib/media";
 import { ZONE_H } from "./config";
 import { glowU, snowU, sstep, sunU, timeU } from "./fx";
 
@@ -52,6 +53,9 @@ export function Surface() {
       }),
     [],
   );
+
+  // the sunlit video already shows the surface, so the drawn one would only cover it
+  if (hasVideo("hero-surface")) return null;
 
   return (
     <mesh position={[0, 9, -20]} rotation={[Math.PI / 2, 0, 0]} material={material}>
@@ -234,6 +238,7 @@ export function Rig() {
   const hemi = useRef<THREE.HemisphereLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   const sub = useRef<THREE.PointLight>(null);
+  const water = useRef<HTMLElement | null>(null);
 
   useFrame((state, delta) => {
     const t = store.current;
@@ -243,7 +248,9 @@ export function Rig() {
     const f = t - i;
     tmp.copy(BG[i]).lerp(BG[i + 1], f);
 
-    if (state.scene.background instanceof THREE.Color) state.scene.background.copy(tmp);
+    // the canvas is see-through, so the water colour lives on a plain element behind the videos
+    if (!water.current) water.current = document.getElementById("water");
+    if (water.current) water.current.style.backgroundColor = `#${tmp.getHexString()}`;
     const fog = state.scene.fog;
     if (fog instanceof THREE.FogExp2) {
       fog.color.copy(tmp);
@@ -252,7 +259,7 @@ export function Rig() {
 
     sunU.value = Math.pow(Math.min(1, Math.max(0, 1 - t / 1.6)), 1.4);
     glowU.value = sstep(1.4, 2.8, t);
-    snowU.value = 0.22 + 0.1 * t;
+    snowU.value = 0.1 + 0.04 * t; // kept faint so the water reads as clean
 
     if (sun.current) sun.current.intensity = 2.6 * sunU.value;
     if (hemi.current) hemi.current.intensity = 0.07 + 0.95 * sunU.value;
