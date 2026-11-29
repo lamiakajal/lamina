@@ -64,7 +64,7 @@ export const ZONES: Zone[] = [
     to: 1000,
     title: "The last blue",
     kicker: "A glow so faint your eyes would barely notice it.",
-    body: "Only a faint blue glow survives. Many animals here have mirrored sides, and some make their own light to hide their silhouettes from hunters below. Every night, millions of them rise toward the surface to feed and sink again at dawn, one of the largest migrations on Earth.",
+    body: "Only a faint blue glow survives. Many animals here have mirrored sides, and some make their own light to hide their silhouettes from hunters below. Every night, millions of them rise toward the surface to feed and sink again at dawn.",
     light: "A faint blue glow",
     pressure: "21 to 101 atm",
     temperature: "Falling from about 20 °C to 4 °C",
