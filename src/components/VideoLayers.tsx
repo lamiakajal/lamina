@@ -5,23 +5,37 @@ import { hasVideo } from "@/lib/media";
 import { store } from "@/lib/store";
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const ramp = (t: number, from: number, to: number) => clamp01((t - from) / (to - from));
+
+type Layer = {
+  name: string;
+  /** "normal" paints over the water colour, "screen" only adds light */
+  blend: "normal" | "screen";
+  /** how visible the loop is at a given depth, 0 to 1 (t is the zone number as you scroll) */
+  opacity: (t: number) => number;
+};
 
 /**
- * Optional looping videos that sit between the 3D scene and the text.
- * Each one only renders if its file was added with `npm run media`.
- *  - hero-surface: the sunlit water at the very top, fading out as you dive
- *  - sunbeams: slow light shafts through the upper water
- *  - drift: fine particles in blue mid-water, strongest through the twilight zone
- *  - marine-snow, biolight: drifting specks, blended in over the dark zones
- *  - seafloor: the sediment plain, only near the bottom of the dive
+ * Looping clean-water videos that sit behind the 3D animals and in front of the plain
+ * water colour. Each one only renders if its file was added with `npm run media`, and
+ * each one only plays while it is actually visible, to go easy on phones.
+ * Later layers paint over earlier ones, so a layer only needs to fade in.
  */
+const LAYERS: Layer[] = [
+  // the sunlit surface at the very top, fading out as you dive
+  { name: "hero-surface", blend: "normal", opacity: (t) => 1 - ramp(t, 0, 0.9) },
+  // shallow reef, behind the first zone
+  { name: "reef", blend: "normal", opacity: (t) => 0.9 * ramp(t, 0.15, 0.55) * (1 - ramp(t, 0.95, 1.4)) },
+  // slow light shafts through the upper water
+  { name: "sunbeams", blend: "screen", opacity: (t) => 0.55 * ramp(t, 0.2, 0.8) * (1 - ramp(t, 1.2, 2.2)) },
+  // twilight, midnight and the deep: each one fades in over the one before
+  { name: "water-twilight", blend: "normal", opacity: (t) => ramp(t, 0.9, 1.4) },
+  { name: "water-midnight", blend: "normal", opacity: (t) => ramp(t, 1.9, 2.5) },
+  { name: "water-abyss", blend: "normal", opacity: (t) => ramp(t, 3.1, 3.8) },
+];
+
 export default function VideoLayers() {
-  const hero = useRef<HTMLVideoElement>(null);
-  const beams = useRef<HTMLVideoElement>(null);
-  const drift = useRef<HTMLVideoElement>(null);
-  const floor = useRef<HTMLVideoElement>(null);
-  const snow = useRef<HTMLVideoElement>(null);
-  const glow = useRef<HTMLVideoElement>(null);
+  const refs = useRef<(HTMLVideoElement | null)[]>([]);
   const [allowed, setAllowed] = useState(false);
 
   // skip the heavy loops when someone has asked their browser to save data
@@ -32,52 +46,53 @@ export default function VideoLayers() {
 
   useEffect(() => {
     if (!allowed) return;
-    const videos = [hero.current, beams.current, drift.current, snow.current, glow.current, floor.current];
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => videos.forEach((v) => (media.matches ? v?.pause() : void v?.play().catch(() => {})));
-    sync();
-    media.addEventListener("change", sync);
+    const playing: boolean[] = [];
 
     let raf = 0;
     const loop = () => {
       const t = store.current;
-      if (hero.current) hero.current.style.opacity = String(1 - clamp01(t / 0.9));
-      if (beams.current) beams.current.style.opacity = String(0.55 * clamp01((t - 0.2) / 0.6) * (1 - clamp01((t - 1.2) / 1)));
-      if (drift.current) drift.current.style.opacity = String(0.4 * clamp01((t - 0.9) / 0.7) * (1 - clamp01((t - 2.4) / 0.9)));
-      if (snow.current) snow.current.style.opacity = String(0.55 * clamp01((t - 0.8) / 1.2));
-      if (glow.current) glow.current.style.opacity = String(0.7 * clamp01((t - 1.8) / 1.2));
-      if (floor.current) floor.current.style.opacity = String(0.6 * clamp01((t - 3.7) / 0.9));
+      LAYERS.forEach((layer, i) => {
+        const v = refs.current[i];
+        if (!v) return;
+        const o = layer.opacity(t);
+        v.style.opacity = String(o);
+        // play only what can be seen
+        const want = o > 0.01 && !media.matches;
+        if (want !== playing[i]) {
+          playing[i] = want;
+          if (want) v.play().catch(() => {});
+          else v.pause();
+        }
+      });
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => {
-      cancelAnimationFrame(raf);
-      media.removeEventListener("change", sync);
-    };
+    return () => cancelAnimationFrame(raf);
   }, [allowed]);
 
   if (!allowed) return null;
 
-  const base = "pointer-events-none fixed inset-0 z-[1] h-full w-full object-cover";
-  const common = { muted: true, loop: true, playsInline: true, autoPlay: true, preload: "metadata" as const, "aria-hidden": true };
+  const base = "pointer-events-none fixed inset-0 z-[1] h-full w-full object-cover opacity-0";
 
   return (
     <>
-      {hasVideo("hero-surface") && <video ref={hero} src="/video/hero-surface.mp4" className={base} {...common} />}
-      {hasVideo("sunbeams") && (
-        <video ref={beams} src="/video/sunbeams.mp4" className={`${base} opacity-0 mix-blend-screen`} {...common} />
-      )}
-      {hasVideo("drift") && (
-        <video ref={drift} src="/video/drift.mp4" className={`${base} opacity-0 mix-blend-screen`} {...common} />
-      )}
-      {hasVideo("marine-snow") && (
-        <video ref={snow} src="/video/marine-snow.mp4" className={`${base} opacity-0 mix-blend-screen`} {...common} />
-      )}
-      {hasVideo("biolight") && (
-        <video ref={glow} src="/video/biolight.mp4" className={`${base} opacity-0 mix-blend-screen`} {...common} />
-      )}
-      {hasVideo("seafloor") && (
-        <video ref={floor} src="/video/seafloor.mp4" className={`${base} opacity-0 mix-blend-screen`} {...common} />
+      {LAYERS.map((layer, i) =>
+        hasVideo(layer.name) ? (
+          <video
+            key={layer.name}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
+            src={`/video/${layer.name}.mp4`}
+            className={`${base} ${layer.blend === "screen" ? "mix-blend-screen" : ""}`}
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden
+          />
+        ) : null,
       )}
     </>
   );

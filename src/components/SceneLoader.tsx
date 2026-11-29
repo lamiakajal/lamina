@@ -23,8 +23,13 @@ export default function SceneLoader() {
   }, []);
 
   return (
-    <div aria-hidden className="fixed inset-0 z-0 bg-[#0b6f8a]">
-      {ok && <Scene />}
-    </div>
+    <>
+      {/* the water colour: the scene paints its depth colour here, the video loops sit on top of it */}
+      <div id="water" aria-hidden className="fixed inset-0 z-0 bg-[#0b6f8a]" />
+      {/* the animals, drawn on a see-through canvas above the videos */}
+      <div aria-hidden className="fixed inset-0 z-[2]">
+        {ok && <Scene />}
+      </div>
+    </>
   );
 }
