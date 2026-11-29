@@ -14,7 +14,7 @@ export default function SpeciesIndex() {
             Who you passed on the way down
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-pearl/80">
-            {SPECIES_COUNT} animals, from the shallows to the trench floor. The depth tells you where to look.
+            {SPECIES_COUNT} animals, from the shallows to the trench floor. The depth tells you where to look. The pictures are AI-generated illustrations of real species.
           </p>
         </Reveal>
 
