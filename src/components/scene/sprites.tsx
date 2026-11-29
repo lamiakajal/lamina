@@ -72,7 +72,7 @@ export function SpriteSchool(p: Props) {
       side: THREE.DoubleSide,
       alphaTest: additive ? 0 : 0.02,
       blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-      fog: !additive, // distance fog would only wash out a glowing animal
+      // no fog on pictures: in the deep zones it turned every animal into the colour of the water
     });
     return { geometry: new THREE.PlaneGeometry(1, 1), material, items, aspect };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -91,7 +91,8 @@ export function SpriteSchool(p: Props) {
 
     // pictures are unlit, so dim them by hand as the light goes away
     if (p.mode === "alpha") {
-      const b = Math.min(1, 0.1 + sunU.value + 0.55 * sstep(1.0, 2.4, store.current));
+      // dimmer as the light goes, but never so dark that they vanish against the water
+      const b = Math.min(1, 0.55 + 0.45 * sunU.value + 0.2 * sstep(1.0, 2.4, store.current));
       material.color.setScalar(b);
     } else {
       material.color.setScalar(0.35 + 0.65 * Math.max(glowU.value, 0.4));
