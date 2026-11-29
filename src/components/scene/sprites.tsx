@@ -46,23 +46,32 @@ export function SpriteSchool(p: Props) {
     texture.colorSpace = THREE.SRGBColorSpace;
     const img = texture.image as { width: number; height: number };
     const aspect = img.width / img.height;
+    const swimmer = p.flip !== false;
 
     const r = mulberry32(p.seed ?? 1);
     // the zone is tall, so roaming animals are multiplied to keep it from feeling empty
     const big = (p.length ?? 0) > 6;
     const mult = p.fixed ? 1 : p.zone === 0 ? 1.6 : big ? 2 : 2.5;
     const total = p.fixed ? p.count : Math.max(2, Math.ceil(p.count * mult));
-    // schools stay loosely together, singles and pairs spread all the way round
-    const wide = p.fixed ? (p.spreadA ?? 0.5) : total <= 3 ? Math.PI * 2 : Math.max(p.spreadA ?? 0.5, 3);
-    const items = Array.from({ length: total }, () => ({
-      off: (r() - 0.5) * wide,
-      dr: 0.75 + r() * 0.5,
-      dy: (r() - 0.5) * 2 * (p.fixed ? p.spreadY : ROAM),
-      dz: (r() - 0.5) * 4,
-      sp: 0.8 + r() * 0.45,
-      s: 0.85 + r() * 0.3,
-      bob: r() * Math.PI * 2,
-    }));
+    // schools start bunched together and keep a similar pace, singles are spread right across
+    const school = total > 3;
+    const spread = school ? Math.min(1, Math.max(p.spreadA ?? 0.5, 3) / (Math.PI * 2)) : 1;
+    const items = Array.from({ length: total }, () => {
+      const s = 0.85 + r() * 0.3;
+      const z = (p.cz ?? -2) + (r() - 0.5) * p.rz * 1.2;
+      // half the width of the view at that distance, so animals leave and enter just outside the screen
+      const halfW = 0.52 * (10 - z) * 2.3;
+      const wlen = (p.length ?? (p.height ?? 1) * aspect) * s;
+      return {
+        x0: 0.5 + (r() - 0.5) * spread,
+        L: 2 * (halfW + wlen / 2 + 1),
+        z,
+        dy: (r() - 0.5) * 2 * (p.fixed ? p.spreadY : ROAM),
+        sp: school ? 0.93 + r() * 0.14 : 0.8 + r() * 0.45,
+        s,
+        bob: r() * Math.PI * 2,
+      };
+    });
 
     const additive = p.mode === "additive";
     const material = new THREE.MeshBasicMaterial({
@@ -74,7 +83,28 @@ export function SpriteSchool(p: Props) {
       blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       // no fog on pictures: in the deep zones it turned every animal into the colour of the water
     });
-    return { geometry: new THREE.PlaneGeometry(1, 1), material, items, aspect };
+    // bend the flat picture like a swimming body: the tail swings, the head hardly moves
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = timeU;
+      shader.uniforms.uAmp = { value: swimmer ? Math.min(0.32, 0.055 * aspect) : 0 };
+      shader.uniforms.uFreq = { value: 3.2 + p.speed * 14 };
+      shader.vertexShader =
+        "uniform float uTime;\nuniform float uAmp;\nuniform float uFreq;\n" +
+        shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          /* glsl */ `
+          vec3 transformed = vec3(position);
+          #ifdef USE_INSTANCING
+            float ph = instanceMatrix[3].x * 0.37 + instanceMatrix[3].y * 0.61;
+          #else
+            float ph = 0.0;
+          #endif
+          float tail = smoothstep(0.2, -0.5, position.x);
+          transformed.y += sin(uTime * uFreq + ph - position.x * 6.0) * uAmp * tail;
+          `,
+        );
+    };
+    return { geometry: new THREE.PlaneGeometry(1, 1, 24, 1), material, items, aspect };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -85,9 +115,9 @@ export function SpriteSchool(p: Props) {
     if (!mesh) return;
     const t = timeU.value;
     const dir = p.dir ?? 1;
-    const a0 = dir * t * p.speed * 1.8;
     const cy = zoneY(p.zone);
     const swimmer = p.flip !== false;
+    const pace = p.speed * p.rx * 1.4; // world units per second
 
     // pictures are unlit, so dim them by hand as the light goes away
     if (p.mode === "alpha") {
@@ -100,27 +130,21 @@ export function SpriteSchool(p: Props) {
 
     for (let i = 0; i < items.length; i++) {
       const f = items[i];
-      const a = a0 * f.sp + f.off;
-      // the path breathes in and out a little, so no two laps are the same
-      const rr = p.rx * f.dr * (1 + 0.1 * Math.sin(t * 0.35 + f.bob));
-      const vx = -Math.sin(a) * rr * dir;
       const squash = p.pulse ? 1 + p.pulse * Math.sin(t * 1.6 + f.bob) : 1;
       const h = (p.length ? p.length / aspect : (p.height ?? 1)) * f.s;
-      // turn round smoothly: the picture narrows to an edge and widens the other way
-      const facing = swimmer ? clamp(vx * 0.8, -1, 1) : 1;
 
-      // rise and fall while swimming, and lean into the climb
-      const vy = 0.6 * Math.cos(t * 0.5 + f.bob) + 0.45 * Math.cos(t * 0.9 + f.bob * 2);
-      const lean = clamp(vy * 0.12, -0.25, 0.25) * (vx >= 0 ? 1 : -1);
-      const wiggle = swimmer ? Math.sin(t * (4 + p.speed * 20) + f.bob) * 0.03 : Math.sin(t * 0.7 + f.bob) * 0.05;
+      // always swimming the same way: out of one side of the screen, back in from the other
+      const travelled = f.x0 * f.L + dir * pace * f.sp * t;
+      const x = (((travelled % f.L) + f.L) % f.L) - f.L / 2;
 
-      o.position.set(
-        (p.cx ?? 0) + Math.cos(a) * rr,
-        cy + f.dy + Math.sin(t * 0.5 + f.bob) * 1.2 + Math.sin(t * 0.9 + f.bob * 2) * 0.5,
-        (p.cz ?? -2) + f.dz + Math.sin(a) * p.rz * f.dr,
-      );
-      o.rotation.set(0, 0, swimmer ? lean + wiggle : wiggle);
-      o.scale.set(h * aspect * facing * (2 - squash), h * squash, 1);
+      // a lazy rise and fall, with the nose following the climb
+      const y = cy + f.dy + Math.sin(t * 0.45 + f.bob) * 0.9 + Math.sin(t * 0.8 + f.bob * 2) * 0.3;
+      const vy = 0.9 * 0.45 * Math.cos(t * 0.45 + f.bob) + 0.3 * 0.8 * Math.cos(t * 0.8 + f.bob * 2);
+      const lean = swimmer ? clamp(vy * 0.2, -0.2, 0.2) * dir : 0;
+
+      o.position.set((p.cx ?? 0) + x, y, f.z);
+      o.rotation.set(0, 0, lean + Math.sin(t * 0.7 + f.bob) * 0.03);
+      o.scale.set(h * aspect * (swimmer ? dir : 1) * (2 - squash), h * squash, 1);
       o.updateMatrix();
       mesh.setMatrixAt(i, o.matrix);
     }
