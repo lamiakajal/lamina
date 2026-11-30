@@ -53,9 +53,30 @@ export const SPECIES: Species[] = [
   { file: "viperfish", mode: "alpha", zone: 2, count: 8, length: 2.6, speed: 0.08, rx: 10, rz: 5, cz: -6, spreadY: 6, spreadA: 2, dir: -1 },
   { file: "fangtooth", mode: "alpha", zone: 2, count: 9, length: 1.6, speed: 0.07, rx: 8, rz: 4, cz: -4, spreadY: 7, spreadA: 2 },
   { file: "giant-squid", mode: "alpha", zone: 2, count: 1, length: 9, speed: 0.02, rx: 8, rz: 4, cz: -10, spreadY: 2, spreadA: 0.1, pulse: 0.03 },
+  // midnight additions
+  { file: "barreleye-fish", mode: "alpha", zone: 2, count: 5, length: 1.7, speed: 0.06, rx: 9, rz: 4, cz: -4, spreadY: 7, spreadA: 2.2, dir: -1 },
+  { file: "black-dragonfish", mode: "alpha", zone: 2, count: 5, length: 3.2, speed: 0.08, rx: 10, rz: 5, cz: -5, spreadY: 7, spreadA: 2 },
+  { file: "blobfish", mode: "alpha", zone: 2, count: 4, length: 1.5, speed: 0.04, rx: 8, rz: 4, cz: -4, spreadY: 6, spreadA: 2.5, dir: -1 },
+  { file: "black-swallower", mode: "alpha", zone: 2, count: 5, length: 1.6, speed: 0.06, rx: 8, rz: 4, cz: -4, spreadY: 7, spreadA: 2.4 },
+  { file: "cookiecutter-shark", mode: "alpha", zone: 2, count: 4, length: 1.7, speed: 0.09, rx: 10, rz: 5, cz: -5, spreadY: 6, spreadA: 2, dir: -1 },
+  { file: "comb-jelly", mode: "alpha", zone: 2, count: 5, length: 1.5, speed: 0.03, rx: 8, rz: 4, cz: -4, spreadY: 8, spreadA: 3.5, flip: false, pulse: 0.04 },
+  { file: "sperm-whale", mode: "alpha", zone: 2, count: 1, length: 11, speed: 0.025, rx: 14, rz: 7, cz: -12, spreadY: 3, spreadA: 0.1, dir: -1 },
   // abyss
   { file: "dumbo-octopus", mode: "alpha", zone: 3, count: 8, length: 1.8, speed: 0.04, rx: 9, rz: 5, cz: -5, spreadY: 6, spreadA: 3, flip: false, pulse: 0.07 },
   { file: "grenadier", mode: "alpha", zone: 3, count: 8, length: 3.6, speed: 0.05, rx: 10, rz: 5, cz: -5, spreadY: 6, spreadA: 2, dir: -1 },
+  // abyss additions
+  { file: "tripod-fish", mode: "alpha", zone: 3, count: 4, length: 2.4, speed: 0.05, rx: 9, rz: 4, cz: -4, spreadY: 6, spreadA: 2 },
+  { file: "ghost-shark", mode: "alpha", zone: 3, count: 4, length: 2.8, speed: 0.07, rx: 10, rz: 5, cz: -5, spreadY: 6, spreadA: 2.2, dir: -1 },
+  { file: "sea-cucumber-swimming", mode: "alpha", zone: 3, count: 5, length: 1.6, speed: 0.03, rx: 8, rz: 4, cz: -4, spreadY: 7, spreadA: 3, flip: false, pulse: 0.05 },
+  { file: "bony-eared-assfish", mode: "alpha", zone: 3, count: 5, length: 1.8, speed: 0.04, rx: 8, rz: 4, cz: -4, spreadY: 6, spreadA: 2.4 },
+  { file: "footballfish", mode: "alpha", zone: 3, count: 4, length: 1.8, speed: 0.04, rx: 8, rz: 4, cz: -4, spreadY: 6, spreadA: 2.6, dir: -1 },
+  { file: "giant-isopod", mode: "alpha", zone: 3, count: 4, length: 1.6, speed: 0.03, rx: 8, rz: 4, cz: -4, spreadY: 5, spreadA: 2.8 },
+  { file: "fanfin-anglerfish", mode: "alpha", zone: 3, count: 4, length: 1.5, speed: 0.04, rx: 8, rz: 4, cz: -4, spreadY: 7, spreadA: 2.4, dir: -1 },
+  // hadal
+  { file: "cusk-eel", mode: "alpha", zone: 4, count: 5, length: 2.6, speed: 0.05, rx: 9, rz: 4, cz: -4, spreadY: 6, spreadA: 2 },
+  { file: "hadal-sea-cucumber", mode: "alpha", zone: 4, count: 6, length: 1.3, speed: 0.02, rx: 8, rz: 4, cz: -4, spreadY: 6, spreadA: 3, flip: false, pulse: 0.03 },
+  { file: "kermadec-snailfish", mode: "alpha", zone: 4, count: 5, length: 1.8, speed: 0.04, rx: 8, rz: 4, cz: -4, spreadY: 6, spreadA: 2.4, dir: -1 },
+  { file: "eurythenes-amphipod", mode: "alpha", zone: 4, count: 6, length: 1.0, speed: 0.04, rx: 8, rz: 4, cz: -4, spreadY: 7, spreadA: 2.2 },
   // the top of the water, for the hero: what you would see floating near the surface
   { file: "sardine", mode: "alpha", zone: -0.48, count: 16, length: 1.2, speed: 0.2, rx: 12, rz: 6, cz: -4, spreadY: 4, spreadA: 0.8, fixed: true, seed: 101 },
   { file: "mahi-mahi", mode: "alpha", zone: -0.48, count: 3, length: 2.2, speed: 0.17, rx: 13, rz: 6, cz: -6, spreadY: 4, spreadA: 2, dir: -1, fixed: true, seed: 102 },

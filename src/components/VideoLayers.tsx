@@ -24,14 +24,18 @@ type Layer = {
 const LAYERS: Layer[] = [
   // the sunlit surface at the very top, fading out as you dive
   { name: "hero-surface", blend: "normal", opacity: (t) => 1 - ramp(t, 0, 0.9) },
-  // shallow reef, behind the first zone
-  { name: "reef", blend: "normal", opacity: (t) => 0.9 * ramp(t, 0.15, 0.55) * (1 - ramp(t, 0.95, 1.4)) },
+  // kelp forest first, then the coral reef, both inside the sunlit zone
+  { name: "kelp-forest", blend: "normal", opacity: (t) => 0.95 * ramp(t, 0.15, 0.5) * (1 - ramp(t, 0.7, 1.0)) },
+  { name: "reef", blend: "normal", opacity: (t) => 0.9 * ramp(t, 0.6, 0.95) * (1 - ramp(t, 1.1, 1.5)) },
   // slow light shafts through the upper water
   { name: "sunbeams", blend: "screen", opacity: (t) => 0.55 * ramp(t, 0.2, 0.8) * (1 - ramp(t, 1.2, 2.2)) },
   // twilight, midnight and the deep: each one fades in over the one before
   { name: "water-twilight", blend: "normal", opacity: (t) => ramp(t, 0.9, 1.4) },
   { name: "water-midnight", blend: "normal", opacity: (t) => ramp(t, 1.9, 2.5) },
   { name: "water-abyss", blend: "normal", opacity: (t) => ramp(t, 3.1, 3.8) },
+  // the seafloor: volcanic vents in the abyss, then the trench walls in the hadal zone
+  { name: "vent-field", blend: "normal", opacity: (t) => 0.9 * ramp(t, 3.35, 3.85) * (1 - ramp(t, 4.15, 4.55)) },
+  { name: "trench-canyon", blend: "normal", opacity: (t) => 0.92 * ramp(t, 4.15, 4.65) },
 ];
 
 export default function VideoLayers() {
