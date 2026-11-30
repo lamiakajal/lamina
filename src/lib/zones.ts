@@ -96,7 +96,7 @@ export const ZONES: Zone[] = [
     light: "None. Only bioluminescence",
     pressure: "101 to 401 atm",
     temperature: "About 4 °C",
-    fact: "In one long study off California, about three quarters of the animals seen in open water made their own light.",
+    fact: "In a long study in Monterey Bay, off California, about three quarters of the animals seen in open water made their own light.",
     species: [
       { name: "Atolla jellyfish", latin: "Atolla wyvillei", note: "When attacked it flashes a ring of blue light as an alarm.", file: "atolla-jelly" },
       { name: "Anglerfish", latin: "Melanocetus johnsonii", note: "The glowing lure draws prey toward the mouth.", file: "anglerfish" },

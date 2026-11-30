@@ -4,7 +4,7 @@ const PILLARS = [
   {
     n: "01",
     title: "Dive",
-    text: "Small crewed expeditions that follow the same path as this page, from reef shallows to the edge of the twilight.",
+    text: "Small crewed expeditions that follow the same path as this page, from the reef shallows down toward the trench.",
   },
   {
     n: "02",
