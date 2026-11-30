@@ -14,6 +14,7 @@ export default function DiveRail() {
   const drift = useRef(false);
   const [drifting, setDrifting] = useState(false);
   const [away, setAway] = useState(false);
+  const [invite, setInvite] = useState(true); // the play button calls for attention until it is used
 
   const max = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
   const jump = (top: number) => window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
@@ -25,6 +26,7 @@ export default function DiveRail() {
       if (beadRef.current) beadRef.current.style.top = `${p * 100}%`;
       if (fillRef.current) fillRef.current.style.transform = `scaleY(${p})`;
       setAway(window.scrollY > window.innerHeight * 0.5);
+      if (window.scrollY > window.innerHeight * 2.5) setInvite(false);
     };
     paint();
     window.addEventListener("scroll", paint, { passive: true });
@@ -125,24 +127,39 @@ export default function DiveRail() {
         />
       </div>
 
-      <button
-        type="button"
-        aria-label={drifting ? "Stop the slow descent" : "Drift down slowly"}
-        aria-pressed={drifting}
-        onClick={() => setDrifting((d) => !d)}
-        className={`${btn} ${drifting ? "border-aqua bg-white/25 shadow-[0_0_18px_rgba(111,227,212,0.7)]" : ""}`}
-      >
-        {drifting ? (
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
-            <rect x="2.5" y="2" width="3" height="10" rx="1" fill="currentColor" />
-            <rect x="8.5" y="2" width="3" height="10" rx="1" fill="currentColor" />
-          </svg>
-        ) : (
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-            <path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+      <div className="relative">
+        {invite && !drifting && (
+          <span
+            aria-hidden
+            className="glow-text pointer-events-none absolute right-full top-1/2 mr-3 hidden -translate-y-1/2 whitespace-nowrap rounded-full border border-white/50 bg-white/10 px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.18em] backdrop-blur-sm sm:block"
+          >
+            Dive for me
+          </span>
         )}
-      </button>
+        <button
+          type="button"
+          aria-label={drifting ? "Stop the slow descent" : "Drift down slowly"}
+          aria-pressed={drifting}
+          onClick={() => {
+            setInvite(false);
+            setDrifting((d) => !d);
+          }}
+          className={`${btn} relative !h-11 !w-11 border-aqua bg-gradient-to-b from-aqua/40 to-[#2b7fb0]/40 shadow-[0_0_16px_rgba(111,227,212,0.65)] ${
+            invite && !drifting ? "dive-invite" : ""
+          } ${drifting ? "!bg-white/30 shadow-[0_0_22px_rgba(111,227,212,0.9)]" : ""}`}
+        >
+          {drifting ? (
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+              <rect x="2.5" y="2" width="3" height="10" rx="1" fill="currentColor" />
+              <rect x="8.5" y="2" width="3" height="10" rx="1" fill="currentColor" />
+            </svg>
+          ) : (
+            <svg className="animate-bob" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden>
+              <path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+        </button>
+      </div>
     </div>
   );
 }

@@ -229,3 +229,16 @@ textarea:focus-visible {
   }
 }
 
+
+/* rings that ripple out of the auto-dive button until someone presses it */
+@keyframes dive-ring {
+  0% { box-shadow: 0 0 16px rgb(111 227 212 / 0.65), 0 0 0 0 rgb(111 227 212 / 0.7); }
+  70% { box-shadow: 0 0 22px rgb(111 227 212 / 0.9), 0 0 0 16px rgb(111 227 212 / 0); }
+  100% { box-shadow: 0 0 16px rgb(111 227 212 / 0.65), 0 0 0 0 rgb(111 227 212 / 0); }
+}
+.dive-invite {
+  animation: dive-ring 1.9s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dive-invite { animation: none; }
+}
