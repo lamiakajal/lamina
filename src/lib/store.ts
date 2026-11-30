@@ -5,6 +5,7 @@ import { ZONE_COUNT } from "./zones";
 export const store = {
   target: 0, // 0 to ZONE_COUNT, straight from the scroll position
   current: 0, // eased value that the camera and HUD follow
+  after: 0, // 0 to 1 while scrolling past the last zone into the field guide and below
   reduced: false, // prefers-reduced-motion
 };
 

@@ -12,7 +12,7 @@ type Layer = {
   /** "normal" paints over the water colour, "screen" only adds light */
   blend: "normal" | "screen";
   /** how visible the loop is at a given depth, 0 to 1 (t is the zone number as you scroll) */
-  opacity: (t: number) => number;
+  opacity: (t: number, after: number) => number;
 };
 
 /**
@@ -35,7 +35,10 @@ const LAYERS: Layer[] = [
   { name: "water-abyss", blend: "normal", opacity: (t) => ramp(t, 3.1, 3.8) },
   // the seafloor: volcanic vents in the abyss, then the trench walls in the hadal zone
   { name: "vent-field", blend: "normal", opacity: (t) => 0.9 * ramp(t, 3.35, 3.85) * (1 - ramp(t, 4.15, 4.55)) },
-  { name: "trench-canyon", blend: "normal", opacity: (t) => 0.92 * ramp(t, 4.15, 4.65) },
+  // the canyon holds until the dive ends, then gives way to the closing video if there is one
+  { name: "trench-canyon", blend: "normal", opacity: (t, after) => 0.92 * ramp(t, 4.15, 4.65) * (hasVideo("finale-deep") ? 1 - after : 1) },
+  // below the dive: the field guide, the programme and the end of the page
+  { name: "finale-deep", blend: "normal", opacity: (_t, after) => 0.95 * after },
 ];
 
 export default function VideoLayers() {
@@ -59,7 +62,7 @@ export default function VideoLayers() {
       LAYERS.forEach((layer, i) => {
         const v = refs.current[i];
         if (!v) return;
-        const o = layer.opacity(t);
+        const o = layer.opacity(t, store.after);
         v.style.opacity = String(o);
         // play only what can be seen
         const want = o > 0.01 && !media.matches;

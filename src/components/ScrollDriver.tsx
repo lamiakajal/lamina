@@ -27,6 +27,7 @@ export default function ScrollDriver() {
       const end = start + zones.offsetHeight;
       const p = Math.min(1, Math.max(0, (y - start) / (end - start)));
       store.target = p * ZONE_COUNT;
+      store.after = Math.min(1, Math.max(0, (y - end) / (window.innerHeight * 0.9)));
     };
 
     update();
