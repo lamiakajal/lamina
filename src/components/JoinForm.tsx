@@ -14,7 +14,7 @@ const ROLE_LABEL: Record<(typeof ROLES)[number], string> = {
 };
 
 const field =
-  "mt-2 w-full border-0 border-b border-pearl/30 bg-transparent px-0 py-3 text-pearl placeholder:text-pearl/35 transition focus:border-aqua focus:outline-none";
+  "w-full rounded-none border-0 border-b border-pearl/30 bg-transparent px-0 py-3 text-pearl outline-none placeholder:text-pearl/35 transition-colors duration-300 hover:border-pearl/60 focus:outline-none";
 
 export default function JoinForm() {
   const [status, setStatus] = useState<Status>("idle");
@@ -75,21 +75,21 @@ export default function JoinForm() {
       className="border-t border-pearl/25 pt-8"
     >
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block text-sm text-pearl/80">
+        <label className="field-label block text-sm text-pearl/80">
           Name
-          <input name="name" type="text" required maxLength={80} autoComplete="name" className={field} aria-invalid={!!errors.name} />
+          <span className="line"><input name="name" type="text" required maxLength={80} autoComplete="name" className={field} aria-invalid={!!errors.name} /></span>
           {errors.name && <span className="mt-1 block text-xs text-rose-300">{errors.name}</span>}
         </label>
-        <label className="block text-sm text-pearl/80">
+        <label className="field-label block text-sm text-pearl/80">
           Email
-          <input name="email" type="email" required maxLength={254} autoComplete="email" className={field} aria-invalid={!!errors.email} />
+          <span className="line"><input name="email" type="email" required maxLength={254} autoComplete="email" className={field} aria-invalid={!!errors.email} /></span>
           {errors.email && <span className="mt-1 block text-xs text-rose-300">{errors.email}</span>}
         </label>
       </div>
 
-      <label className="mt-5 block text-sm text-pearl/80">
+      <label className="field-label mt-5 block text-sm text-pearl/80">
         I am a
-        <select name="role" required defaultValue="" className={`${field} [&>option]:bg-deep`} aria-invalid={!!errors.role}>
+        <span className="line"><select name="role" required defaultValue="" className={`${field} [&>option]:bg-deep`} aria-invalid={!!errors.role}>
           <option value="" disabled>
             Choose one
           </option>
@@ -98,13 +98,13 @@ export default function JoinForm() {
               {ROLE_LABEL[r]}
             </option>
           ))}
-        </select>
+        </select></span>
         {errors.role && <span className="mt-1 block text-xs text-rose-300">{errors.role}</span>}
       </label>
 
-      <label className="mt-5 block text-sm text-pearl/80">
+      <label className="field-label mt-5 block text-sm text-pearl/80">
         Message <span className="text-pearl/40">(optional)</span>
-        <textarea name="message" rows={3} maxLength={1000} className={field} />
+        <span className="line"><textarea name="message" rows={3} maxLength={1000} className={field} /></span>
         {errors.message && <span className="mt-1 block text-xs text-rose-300">{errors.message}</span>}
       </label>
 
@@ -118,7 +118,7 @@ export default function JoinForm() {
 
       <label className="mt-5 flex items-start gap-3 text-sm text-pearl/70">
         <input name="consent" type="checkbox" className="mt-1 h-4 w-4 accent-[#6fe3d4]" />
-        <span>I agree that my name and email are stored for this concept project. They are not shared.</span>
+        <span>I agree that my name and email may be stored for this concept project. They are not shared.</span>
       </label>
       {errors.consent && <p className="mt-1 text-xs text-rose-300">{errors.consent}</p>}
 
@@ -126,7 +126,7 @@ export default function JoinForm() {
         <button
           type="submit"
           disabled={status === "sending"}
-          className="rounded-full bg-aqua px-8 py-3.5 font-medium text-ink transition hover:bg-pearl disabled:opacity-60"
+          className="rounded-full bg-aqua px-8 py-3.5 font-medium text-ink transition duration-300 hover:-translate-y-0.5 hover:bg-pearl hover:shadow-[0_10px_30px_-10px_rgba(111,227,212,0.7)] active:translate-y-0 disabled:opacity-60"
         >
           {status === "sending" ? "Sending..." : "Join the next descent"}
         </button>

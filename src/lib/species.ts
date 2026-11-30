@@ -39,9 +39,16 @@ export const SPECIES: Species[] = [
   // twilight
   { file: "swordfish", mode: "alpha", zone: 1, count: 3, length: 3.8, speed: 0.17, rx: 14, rz: 7, cz: -7, spreadY: 5, spreadA: 1.5 },
   { file: "sunfish", mode: "alpha", zone: 1, count: 1, length: 2.4, speed: 0.04, rx: 9, rz: 5, cz: -6, spreadY: 3, spreadA: 0.1, dir: -1 },
-  { file: "blue-whale", mode: "alpha", zone: 0, count: 1, length: 14, speed: 0.025, rx: 16, rz: 8, cz: -16, spreadY: 2, spreadA: 0.1 },
+  { file: "blue-whale", mode: "alpha", zone: 0.5, count: 1, length: 14, speed: 0.025, rx: 16, rz: 8, cz: -16, spreadY: 2, spreadA: 0.1 },
   { file: "hatchetfish", mode: "alpha", zone: 1, count: 26, length: 0.95, speed: 0.1, rx: 10, rz: 5, cz: -5, spreadY: 7, spreadA: 1.2 },
   { file: "oarfish", mode: "alpha", zone: 1, count: 1, length: 8, speed: 0.03, rx: 9, rz: 5, cz: -8, spreadY: 3, spreadA: 0.1, dir: -1 },
+  // twilight additions
+  { file: "opah", mode: "alpha", zone: 1, count: 3, length: 2.2, speed: 0.06, rx: 10, rz: 5, cz: -5, spreadY: 5, spreadA: 2.2 },
+  { file: "blue-shark", mode: "alpha", zone: 1, count: 2, length: 4.2, speed: 0.1, rx: 14, rz: 7, cz: -8, spreadY: 5, spreadA: 2.5, dir: -1 },
+  { file: "lancetfish", mode: "alpha", zone: 1, count: 4, length: 2.4, speed: 0.1, rx: 10, rz: 5, cz: -5, spreadY: 6, spreadA: 1.6 },
+  { file: "firefly-squid", mode: "alpha", zone: 1, count: 10, length: 1.2, speed: 0.08, rx: 9, rz: 4, cz: -4, spreadY: 7, spreadA: 1.4, dir: -1 },
+  { file: "crystal-jelly", mode: "alpha", zone: 1, count: 4, height: 2.2, speed: 0.03, rx: 8, rz: 4, cz: -5, spreadY: 7, spreadA: 4, flip: false, pulse: 0.05 },
+  { file: "siphonophore", mode: "alpha", zone: 1, count: 2, length: 6, speed: 0.03, rx: 9, rz: 5, cz: -7, spreadY: 4, spreadA: 2, dir: -1 },
   // midnight
   { file: "viperfish", mode: "alpha", zone: 2, count: 8, length: 2.6, speed: 0.08, rx: 10, rz: 5, cz: -6, spreadY: 6, spreadA: 2, dir: -1 },
   { file: "fangtooth", mode: "alpha", zone: 2, count: 9, length: 1.6, speed: 0.07, rx: 8, rz: 4, cz: -4, spreadY: 7, spreadA: 2 },
