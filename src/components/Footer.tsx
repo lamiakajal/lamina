@@ -10,7 +10,7 @@ const ELSEWHERE = [
   { label: "Medium", href: "https://medium.com/@lamiakajal" },
 ];
 
-const link = "text-pearl/65 transition hover:text-aqua";
+const link = "text-pearl/85 transition hover:text-aqua";
 
 export default function Footer() {
   return (
@@ -18,7 +18,7 @@ export default function Footer() {
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="col-span-2 md:col-span-1">
           <LaminaLogo size={34} />
-          <p className="mt-5 max-w-xs text-sm leading-relaxed text-pearl/60">
+          <p className="mt-5 max-w-xs text-sm leading-relaxed text-pearl/80">
             A scroll-driven descent through the ocean&apos;s five layers. A concept project, built by{" "}
             <a className="text-pearl underline-offset-4 hover:underline" href={SITE.author.url}>
               {SITE.author.name}
@@ -64,7 +64,7 @@ export default function Footer() {
         </nav>
       </div>
 
-      <div className="mx-auto mt-16 flex max-w-6xl flex-col gap-4 border-t border-pearl/10 pt-6 text-xs leading-relaxed text-pearl/45 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto mt-16 flex max-w-6xl flex-col gap-4 border-t border-pearl/10 pt-6 text-xs leading-relaxed text-pearl/75 sm:flex-row sm:items-center sm:justify-between">
         <p>
           © {new Date().getFullYear()} {SITE.author.name}. Lamina is fictional. Facts are simplified for storytelling;
           for the science, see{" "}
@@ -73,7 +73,7 @@ export default function Footer() {
           </a>
           . Marine imagery is AI-generated.
         </p>
-        <a href="#top" className="eyebrow shrink-0 text-[0.65rem] text-pearl/60 transition hover:text-aqua">
+        <a href="#top" className="eyebrow shrink-0 text-[0.65rem] text-pearl/80 transition hover:text-aqua">
           Back to the surface ↑
         </a>
       </div>

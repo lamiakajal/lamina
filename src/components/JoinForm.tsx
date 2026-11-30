@@ -14,7 +14,7 @@ const ROLE_LABEL: Record<(typeof ROLES)[number], string> = {
 };
 
 const field =
-  "w-full rounded-none border-0 border-b border-pearl/30 bg-transparent px-0 py-3 text-pearl outline-none placeholder:text-pearl/35 transition-colors duration-300 hover:border-pearl/60 focus:outline-none";
+  "w-full rounded-none border-0 border-b border-pearl/30 bg-transparent px-0 py-3 text-pearl outline-none placeholder:text-pearl/60 transition-colors duration-300 hover:border-pearl/60 focus:outline-none";
 
 export default function JoinForm() {
   const [status, setStatus] = useState<Status>("idle");
@@ -59,7 +59,7 @@ export default function JoinForm() {
     return (
       <div role="status" className="border-t border-pearl/25 pt-8">
         <h3 className="font-display text-4xl">You are on the list.</h3>
-        <p className="mt-3 text-pearl/80">
+        <p className="mt-3 text-pearl/92">
           {status === "saved"
             ? "Thank you. Lamina is a concept project, so there is no real expedition yet, but your details are saved."
             : "Thank you. This copy of the site is running without a database, so nothing was saved."}
@@ -75,19 +75,19 @@ export default function JoinForm() {
       className="border-t border-pearl/25 pt-8"
     >
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="field-label block text-sm text-pearl/80">
+        <label className="field-label block text-sm text-pearl/92">
           Name
           <span className="line"><input name="name" type="text" required maxLength={80} autoComplete="name" className={field} aria-invalid={!!errors.name} /></span>
           {errors.name && <span className="mt-1 block text-xs text-rose-300">{errors.name}</span>}
         </label>
-        <label className="field-label block text-sm text-pearl/80">
+        <label className="field-label block text-sm text-pearl/92">
           Email
           <span className="line"><input name="email" type="email" required maxLength={254} autoComplete="email" className={field} aria-invalid={!!errors.email} /></span>
           {errors.email && <span className="mt-1 block text-xs text-rose-300">{errors.email}</span>}
         </label>
       </div>
 
-      <label className="field-label mt-5 block text-sm text-pearl/80">
+      <label className="field-label mt-5 block text-sm text-pearl/92">
         I am a
         <span className="line"><select name="role" required defaultValue="" className={`${field} [&>option]:bg-deep`} aria-invalid={!!errors.role}>
           <option value="" disabled>
@@ -102,8 +102,8 @@ export default function JoinForm() {
         {errors.role && <span className="mt-1 block text-xs text-rose-300">{errors.role}</span>}
       </label>
 
-      <label className="field-label mt-5 block text-sm text-pearl/80">
-        Message <span className="text-pearl/40">(optional)</span>
+      <label className="field-label mt-5 block text-sm text-pearl/92">
+        Message <span className="text-pearl/65">(optional)</span>
         <span className="line"><textarea name="message" rows={3} maxLength={1000} className={field} /></span>
         {errors.message && <span className="mt-1 block text-xs text-rose-300">{errors.message}</span>}
       </label>
@@ -116,7 +116,7 @@ export default function JoinForm() {
         </label>
       </div>
 
-      <label className="mt-5 flex items-start gap-3 text-sm text-pearl/70">
+      <label className="mt-5 flex items-start gap-3 text-sm text-pearl/88">
         <input name="consent" type="checkbox" className="mt-1 h-4 w-4 accent-[#6fe3d4]" />
         <span>I agree that my name and email may be stored for this concept project. They are not shared.</span>
       </label>

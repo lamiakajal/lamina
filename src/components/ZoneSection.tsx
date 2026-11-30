@@ -36,7 +36,7 @@ export default function ZoneSection({ zone, index }: Props) {
         </h2>
         <p className="relative mt-3 font-display text-xl italic text-aqua sm:text-2xl">{zone.kicker}</p>
 
-        <p className="eyebrow mt-8 flex items-center gap-4 text-[0.68rem] text-pearl/70">
+        <p className="eyebrow mt-8 flex items-center gap-4 text-[0.68rem] text-pearl/88">
           <span>{fmt.format(zone.from)} m</span>
           <span aria-hidden className="h-px flex-1 bg-pearl/30" />
           <span>{fmt.format(zone.to)} m</span>
@@ -51,19 +51,19 @@ export default function ZoneSection({ zone, index }: Props) {
             ["Temperature", zone.temperature],
           ].map(([k, v]) => (
             <div key={k}>
-              <dt className="eyebrow text-[0.62rem] text-pearl/55">{k}</dt>
+              <dt className="eyebrow text-[0.62rem] text-pearl/78">{k}</dt>
               <dd className="mt-1.5 leading-snug text-pearl">{v}</dd>
             </div>
           ))}
         </dl>
 
-        <p className="mt-8 border-l-2 border-brass/70 pl-4 text-sm leading-relaxed text-pearl/80">{zone.fact}</p>
+        <p className="mt-8 border-l-2 border-brass/70 pl-4 text-sm leading-relaxed text-pearl/92">{zone.fact}</p>
 
         <ul className="mt-8 divide-y divide-pearl/15 border-y border-pearl/15 text-sm">
           {zone.species.slice(0, 3).map((s) => (
             <li key={s.name} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-baseline sm:gap-4">
               <span className="font-medium text-pearl sm:w-40 sm:shrink-0">{s.name}</span>
-              <span className="text-pearl/65">{s.note}</span>
+              <span className="text-pearl/85">{s.note}</span>
             </li>
           ))}
         </ul>

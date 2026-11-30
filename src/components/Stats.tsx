@@ -14,11 +14,11 @@ export default function Stats() {
         {STATS.map((s, i) => (
           <Reveal key={s.label} delay={i * 90} className="glass p-5 sm:p-6">
             <dd className="font-display text-5xl leading-none sm:text-6xl">{s.value}</dd>
-            <dt className="mt-3 max-w-[14rem] text-sm leading-snug text-pearl/70">{s.label}</dt>
+            <dt className="mt-3 max-w-[14rem] text-sm leading-snug text-pearl/88">{s.label}</dt>
           </Reveal>
         ))}
       </dl>
-      <p className="mx-auto mt-6 max-w-6xl text-xs text-pearl/50">
+      <p className="mx-auto mt-6 max-w-6xl text-xs text-pearl/75">
         Figures are rounded. Source:{" "}
         <a className="underline underline-offset-4 hover:text-aqua" href="https://oceanexplorer.noaa.gov" rel="noopener">
           NOAA Ocean Exploration

@@ -10,7 +10,7 @@ export default function Intro() {
             Lamina is Latin for a <em className="text-aqua">thin layer</em>. The ocean is built from them.
           </h2>
         </Reveal>
-        <Reveal delay={150} className="space-y-5 text-lg leading-relaxed text-pearl/85">
+        <Reveal delay={150} className="space-y-5 text-lg leading-relaxed text-pearl/95">
           <p>
             The sea is not one body of water. Light, warmth and pressure change with every metre you sink, and each
             layer has its own animals, its own rules and its own kind of quiet.

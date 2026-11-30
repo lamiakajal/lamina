@@ -117,7 +117,7 @@ export default function PointerLayer() {
       <div
         ref={note}
         role="note"
-        className="eyebrow pointer-events-none fixed bottom-4 left-4 z-[60] rounded-full border border-pearl/20 bg-ink/50 px-4 py-2 text-[0.62rem] text-pearl/80 opacity-0 backdrop-blur-sm transition-opacity duration-700 sm:bottom-6 sm:left-6"
+        className="eyebrow pointer-events-none fixed bottom-4 left-4 z-[60] rounded-full border border-pearl/20 bg-ink/50 px-4 py-2 text-[0.62rem] text-pearl/92 opacity-0 backdrop-blur-sm transition-opacity duration-700 sm:bottom-6 sm:left-6"
       />
     </>
   );

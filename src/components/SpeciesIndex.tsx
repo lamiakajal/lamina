@@ -13,7 +13,7 @@ export default function SpeciesIndex() {
           <h2 id="guide-title" className="mt-5 font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.04]">
             Who you passed on the way down
           </h2>
-          <p className="mt-5 text-lg leading-relaxed text-pearl/80">
+          <p className="mt-5 text-lg leading-relaxed text-pearl/92">
             {SPECIES_COUNT} animals, from the shallows to the trench floor. The depth tells you where to look. The pictures are AI-generated illustrations of real species.
           </p>
         </Reveal>
@@ -26,7 +26,7 @@ export default function SpeciesIndex() {
                   <span className="mr-4 font-mono text-sm text-brass">0{zi + 1}</span>
                   {z.name}
                 </h3>
-                <p className="eyebrow hidden text-[0.65rem] text-pearl/55 sm:block">
+                <p className="eyebrow hidden text-[0.65rem] text-pearl/78 sm:block">
                   {z.from.toLocaleString("en-US")} to {z.to.toLocaleString("en-US")} m
                 </p>
               </Reveal>
@@ -50,7 +50,7 @@ export default function SpeciesIndex() {
                       </figure>
                       <h4 className="mt-4 text-lg font-medium text-pearl">{s.name}</h4>
                       <p className="font-display text-base italic text-aqua/90">{s.latin}</p>
-                      <p className="mt-2 text-sm leading-relaxed text-pearl/65">{s.note}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-pearl/85">{s.note}</p>
                     </Reveal>
                   </li>
                 ))}

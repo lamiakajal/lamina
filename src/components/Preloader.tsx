@@ -153,14 +153,14 @@ export default function Preloader() {
         <div>
           <p className="font-display text-7xl leading-none tabular-nums text-shadow sm:text-8xl">
             <span ref={depthRef}>0</span>
-            <span className="ml-2 text-3xl text-pearl/70 sm:text-4xl">m</span>
+            <span className="ml-2 text-3xl text-pearl/88 sm:text-4xl">m</span>
           </p>
-          <p ref={layerRef} className="eyebrow mt-5 text-[0.72rem] text-pearl/85">Sunlight zone</p>
+          <p ref={layerRef} className="eyebrow mt-5 text-[0.72rem] text-pearl/95">Sunlight zone</p>
           <div className="mx-auto mt-6 h-px w-48 overflow-hidden bg-pearl/20 sm:w-64">
             <div ref={barRef} className="h-full origin-left scale-x-0 bg-aqua" />
           </div>
         </div>
-        <p className="eyebrow absolute bottom-8 text-[0.62rem] text-pearl/45">Lamina · an ocean descent</p>
+        <p className="eyebrow absolute bottom-8 text-[0.62rem] text-pearl/75">Lamina · an ocean descent</p>
       </div>
     </div>
   );
