@@ -12,7 +12,6 @@ const fmt = new Intl.NumberFormat("en-US");
 export default function Hud() {
   const depthRef = useRef<HTMLSpanElement>(null);
   const pressureRef = useRef<HTMLSpanElement>(null);
-  const barRef = useRef<HTMLDivElement>(null);
   const waveRef = useRef<HTMLDivElement>(null);
   const [zone, setZone] = useState(0);
 
@@ -25,7 +24,6 @@ export default function Hud() {
       // write straight to the DOM, a React render every frame would be wasteful
       if (depthRef.current) depthRef.current.textContent = fmt.format(Math.round(depth));
       if (pressureRef.current) pressureRef.current.textContent = fmt.format(Math.round(pressureAt(depth)));
-      if (barRef.current) barRef.current.style.transform = `scaleY(${t / ZONES.length})`;
       // the small wave on the meter flattens as the water goes still
       if (waveRef.current) waveRef.current.style.transform = `scaleY(${Math.max(0.08, 1 - t / 3.2)})`;
       const z = zoneIndexAt(t);
@@ -40,24 +38,24 @@ export default function Hud() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] text-shadow sm:p-6">
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] glow-text sm:p-6">
       <a
         href="#top"
         onClick={(e) => {
           e.preventDefault();
           window.scrollTo({ top: 0, behavior: store.reduced ? "auto" : "smooth" });
         }}
-        className="glass pointer-events-auto !rounded-full px-4 py-2"
+        className="pointer-events-auto px-1 py-1 transition hover:scale-105"
         aria-label="Lamina, back to the top"
       >
-        <LaminaLogo size={26} className="sm:[&_svg]:h-[30px] sm:[&_svg]:w-[30px]" />
+        <LaminaLogo size={26} className="glow-text sm:[&_svg]:h-[30px] sm:[&_svg]:w-[30px]" />
       </a>
 
       <div className="text-right" aria-live="off">
-        <p className="eyebrow text-white/60">Depth</p>
+        <p className="eyebrow text-white">Depth</p>
         <p className="font-display text-4xl leading-none tabular-nums sm:text-5xl">
           <span ref={depthRef}>0</span>
-          <span className="ml-1 text-base text-white/70">m</span>
+          <span className="ml-1 text-base text-white">m</span>
         </p>
         <div ref={waveRef} aria-hidden className="mt-2 ml-auto h-3 w-28 origin-center overflow-hidden text-aqua">
           <svg
@@ -69,14 +67,9 @@ export default function Hud() {
             <path d={wavePath(400, 6, 4, 100, 0, 10)} fill="none" stroke="currentColor" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
           </svg>
         </div>
-        <p className="mt-1.5 font-mono text-[0.7rem] tracking-wide text-white/70">
+        <p className="mt-1.5 font-mono text-[0.7rem] tracking-wide text-white">
           <span ref={pressureRef}>1</span> atm · {ZONES[zone].name}
         </p>
-      </div>
-
-      {/* thin progress line down the right edge */}
-      <div aria-hidden className="fixed bottom-[18%] right-0 top-[18%] w-[2px] bg-white/10">
-        <div ref={barRef} className="h-full origin-top scale-y-0 bg-aqua/70" />
       </div>
 
       {/* zone navigation, hidden on small screens */}
