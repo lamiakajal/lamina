@@ -103,6 +103,13 @@ export const ZONES: Zone[] = [
       { name: "Viperfish", latin: "Chauliodus", note: "Its teeth are so long they do not fit inside the closed mouth.", file: "viperfish" },
       { name: "Fangtooth", latin: "Anoplogaster cornuta", note: "Teeth that look far too big for its small body.", file: "fangtooth" },
       { name: "Giant squid", latin: "Architeuthis dux", note: "Its eyes can be as wide as a dinner plate.", file: "giant-squid" },
+      { name: "Barreleye", latin: "Macropinna microstoma", note: "Its head is a clear dome, and its green eyes can swivel upward inside it.", file: "barreleye-fish" },
+      { name: "Black dragonfish", latin: "Idiacanthus atlanticus", note: "A jet-black hunter with a chin barbel and glassy fangs.", file: "black-dragonfish" },
+      { name: "Blobfish", latin: "Psychrolutes marcidus", note: "Soft and gelatinous; out of the deep it loses its shape, but down here it looks like a normal fish.", file: "blobfish" },
+      { name: "Black swallower", latin: "Chiasmodon niger", note: "Its stretchy stomach can hold a fish bigger than itself.", file: "black-swallower" },
+      { name: "Cookiecutter shark", latin: "Isistius brasiliensis", note: "Takes round, cookie-shaped bites out of whales, tuna and even submarines.", file: "cookiecutter-shark" },
+      { name: "Comb jelly", latin: "Ctenophora", note: "Beating rows of tiny hairs scatter light into rainbows.", file: "comb-jelly" },
+      { name: "Sperm whale", latin: "Physeter macrocephalus", note: "Dives past 1,000 metres on a single breath to hunt squid.", file: "sperm-whale" },
     ],
   },
   {
@@ -123,6 +130,13 @@ export const ZONES: Zone[] = [
       { name: "Vampire squid", latin: "Vampyroteuthis infernalis", note: "Spreads its webbed arms like a cloak when threatened.", file: "vampire-squid" },
       { name: "Dumbo octopus", latin: "Grimpoteuthis", note: "Flaps ear-like fins to hover just above the seafloor.", file: "dumbo-octopus" },
       { name: "Abyssal grenadier", latin: "Coryphaenoides armatus", note: "A common scavenger on the deep plains.", file: "grenadier" },
+      { name: "Tripod fish", latin: "Bathypterois", note: "Stands on stilt-like fins and faces the current, waiting for food to drift in.", file: "tripod-fish" },
+      { name: "Ghost shark", latin: "Chimaeriformes", note: "A cartilaginous fish with huge eyes, related to sharks but a separate lineage.", file: "ghost-shark" },
+      { name: "Swimming sea cucumber", latin: "Enypniastes eximia", note: "A pink, see-through sea cucumber that swims by flapping its fan of webbing.", file: "sea-cucumber-swimming" },
+      { name: "Bony-eared assfish", latin: "Acanthonus armatus", note: "A big-headed, soft-bodied fish with some of the largest ear bones for its size.", file: "bony-eared-assfish" },
+      { name: "Footballfish", latin: "Himantolophus", note: "A warty anglerfish whose lure glows from glowing bacteria.", file: "footballfish" },
+      { name: "Giant isopod", latin: "Bathynomus giganteus", note: "A relative of the woodlouse that can go years between meals.", file: "giant-isopod" },
+      { name: "Fanfin anglerfish", latin: "Caulophryne", note: "Long feathery fin rays sense the tiniest movement in the dark.", file: "fanfin-anglerfish" },
     ],
   },
   {
@@ -141,6 +155,10 @@ export const ZONES: Zone[] = [
     species: [
       { name: "Hadal snailfish", latin: "Pseudoliparis swirei", note: "The deepest fish ever recorded, soft-bodied and pale.", file: "snailfish" },
       { name: "Giant amphipod", latin: "Hirondellea gigas", note: "Tiny crustaceans that scavenge the trench floor.", file: "amphipod" },
+      { name: "Abyssal cusk-eel", latin: "Abyssobrotula galatheae", note: "Reported near 8,400 metres, among the deepest fish ever found.", file: "cusk-eel" },
+      { name: "Hadal sea cucumber", latin: "Elpidia", note: "Soft, translucent sea cucumbers that dominate the trench floor.", file: "hadal-sea-cucumber" },
+      { name: "Kermadec snailfish", latin: "Notoliparis kermadecensis", note: "A ghostly trench snailfish that feeds on small crustaceans.", file: "kermadec-snailfish" },
+      { name: "Trench amphipod", latin: "Eurythenes", note: "A big, pale crustacean that scavenges food falling into the trench.", file: "eurythenes-amphipod" },
     ],
   },
 ];
