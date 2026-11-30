@@ -23,6 +23,7 @@ const CUTOUT = [
   "flame-angelfish", "royal-gramma", "emperor-angelfish", "copperband-butterflyfish",
   "pelagia-jelly", "atolla-jelly", "anglerfish", "vampire-squid", "gulper-eel", "snailfish", "amphipod",
   "hatchetfish", "oarfish", "viperfish", "fangtooth", "giant-squid", "dumbo-octopus", "grenadier",
+  "opah", "blue-shark", "lancetfish", "firefly-squid", "crystal-jelly", "siphonophore",
 ];
 const VIDEOS = ["hero-surface", "sunbeams", "reef", "water-twilight", "water-midnight", "water-abyss"];
 
