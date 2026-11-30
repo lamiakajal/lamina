@@ -21,7 +21,7 @@ export default function Hero() {
             Begin the descent
             <span aria-hidden className="transition group-hover:translate-y-0.5">↓</span>
           </a>
-          <p className="eyebrow text-[0.65rem] text-pearl/80">Move your cursor. Click to feed the fish.</p>
+          <p className="eyebrow text-[0.65rem] text-pearl/80">Click the water to drop food. The little fish follow your cursor.</p>
         </div>
         <p className="eyebrow mt-16 text-[0.65rem] text-pearl/75">A concept by {SITE.author.name}</p>
       </div>

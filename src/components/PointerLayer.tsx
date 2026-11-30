@@ -85,8 +85,8 @@ export default function PointerLayer() {
         const text = showCount
           ? `Fish fed · ${pointer.fed}`
           : pointer.touch
-            ? "Touch the screen · tap to feed the fish"
-            : "Move your cursor · click to feed the fish";
+            ? "Tap the water to drop food for the fish"
+            : "Click the water to drop food for the fish";
         if (note.current.textContent !== text) note.current.textContent = text;
       }
       raf = requestAnimationFrame(loop);
