@@ -1,3 +1,4 @@
+import DiveRail from "@/components/DiveRail";
 import Finale from "@/components/Finale";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
@@ -23,6 +24,7 @@ export default function Home() {
       <PointerLayer />
       <VideoLayers />
       <Hud />
+      <DiveRail />
       <main id="top" className="relative z-10">
         <Hero />
         <Intro />
