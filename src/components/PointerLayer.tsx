@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { dropFood, pointer } from "@/lib/store";
+import { drop } from "@/lib/sound";
 
 const INTERACTIVE = "a, button, input, textarea, select, label, summary, [role='button']";
 
@@ -49,6 +50,7 @@ export default function PointerLayer() {
       for (let i = 0; i < 4; i++) {
         dropFood(pointer.x + (Math.random() - 0.5) * 0.06, pointer.y + (Math.random() - 0.5) * 0.06);
       }
+      drop();
       if (!reduced) {
         const ring = document.createElement("span");
         ring.className = "food-ripple";

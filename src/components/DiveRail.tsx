@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { sonar } from "@/lib/sound";
+import SoundToggle from "./SoundToggle";
 
 /**
  * Our own scroll bar down the right edge: a glowing bead that rides a thin line as you
@@ -142,6 +144,7 @@ export default function DiveRail() {
           aria-pressed={drifting}
           onClick={() => {
             setInvite(false);
+            sonar();
             setDrifting((d) => !d);
           }}
           className={`${btn} relative !h-11 !w-11 border-aqua bg-gradient-to-b from-aqua/40 to-[#2b7fb0]/40 shadow-[0_0_16px_rgba(111,227,212,0.65)] ${
@@ -160,6 +163,8 @@ export default function DiveRail() {
           )}
         </button>
       </div>
+
+      <SoundToggle className={`${btn} glow-text`} />
     </div>
   );
 }

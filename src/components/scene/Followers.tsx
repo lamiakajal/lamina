@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mulberry32 } from "@/lib/rand";
 import { pointer, store } from "@/lib/store";
+import { pop } from "@/lib/sound";
 import { getGlowTexture, glowU, timeU } from "./fx";
 import { makeFishGeometry, swimSnippet, type FishShape } from "./geometry";
 import { makeAnimatedMaterial } from "./materials";
@@ -202,6 +203,7 @@ export default function Followers({ low }: { low: boolean }) {
         if (nd < 0.35) {
           eaten.add(near);
           pointer.fed += 1;
+          pop();
           pointer.lastFed = now;
         }
       } else if (active) {
