@@ -28,7 +28,7 @@ const CUTOUT = [
   "tripod-fish", "ghost-shark", "sea-cucumber-swimming", "bony-eared-assfish", "footballfish", "giant-isopod", "fanfin-anglerfish",
   "cusk-eel", "hadal-sea-cucumber", "kermadec-snailfish", "eurythenes-amphipod",
 ];
-const VIDEOS = ["hero-surface", "sunbeams", "reef", "water-twilight", "water-midnight", "water-abyss"];
+const VIDEOS = ["hero-surface", "sunbeams", "reef", "water-twilight", "water-midnight", "water-abyss", "kelp-forest", "vent-field", "trench-canyon"];
 
 const list = (dir, re) => (existsSync(dir) ? readdirSync(dir).filter((f) => re.test(f)) : []);
 
