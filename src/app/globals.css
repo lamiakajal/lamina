@@ -180,3 +180,46 @@ body {
 @media (pointer: coarse) {
   .food-ripple { border-width: 2px; }
 }
+
+/* form fields: no box on focus, just a line under the field that draws in from the left */
+input[type="text"]:focus-visible,
+input[type="email"]:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+.line {
+  position: relative;
+  display: block;
+  margin-top: 0.5rem;
+}
+.line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-aqua), #bff7ef);
+  box-shadow: 0 0 12px rgba(111, 227, 212, 0.55);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.line:hover::after {
+  transform: scaleX(0.18);
+}
+.line:focus-within::after {
+  transform: scaleX(1);
+}
+.field-label {
+  transition: color 0.3s;
+}
+.field-label:focus-within {
+  color: var(--color-aqua);
+}
+@media (prefers-reduced-motion: reduce) {
+  .line::after {
+    transition: none;
+  }
+}
