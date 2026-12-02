@@ -7,12 +7,13 @@
 </p>
 
 <p align="center">
-  <img alt="Status: work in progress" src="https://img.shields.io/badge/status-work%20in%20progress-e8c27a?style=flat-square">
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs">
+  <img alt="React" src="https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white">
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-4-06b6d4?style=flat-square&logo=tailwindcss&logoColor=white">
   <img alt="three.js" src="https://img.shields.io/badge/three.js-R3F-049ef4?style=flat-square&logo=threedotjs&logoColor=white">
   <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-optional-47a248?style=flat-square&logo=mongodb&logoColor=white">
+  <img alt="CI" src="https://github.com/lamiakajal/lamina/actions/workflows/ci.yml/badge.svg">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-6fe3d4?style=flat-square">
 </p>
 
@@ -20,20 +21,63 @@
 
 **An immersive, scroll-driven 3D descent through the ocean's five layers, from the sunlit surface to 11,000 m.**
 
-Scroll and the camera sinks. The light fades, the water calms, the pressure climbs, and the animals change at every depth. Move your cursor and the fish come to see you. Click, and you drop food.
+Scroll and the camera sinks. The light fades, the water calms, the pressure climbs and the animals change at every depth. Move your cursor and the little fish follow it. Click, and you drop food. Turn the sound on and each layer has its own soft melody.
 
-> **Status: work in progress.** Lamina is a concept project. The brand, the expedition and the programme in it are fictional.
+<p align="center">
+  <img src="docs/media/descent.gif" alt="A scroll through the dive: surface, kelp, reef, twilight, midnight, the abyss and the trench" width="720">
+</p>
+
+> Lamina is a concept project. The brand, the expedition and the programme in it are fictional. The animals, depths and pressures are real, rounded for storytelling.
+
+## Contents
+
+- [Highlights](#highlights)
+- [The five zones](#the-five-zones)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Environment variables](#environment-variables)
+- [Media pipeline](#media-pipeline)
+- [Performance and accessibility](#performance-and-accessibility)
+- [Scripts](#scripts)
+- [Deployment](#deployment)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [Credits](#credits)
+- [Author](#author)
+- [License](#license)
 
 ## Highlights
 
-- **Scroll-driven dive.** One continuous 3D scene. Fog, colour, light and particles change smoothly across five zones: sunlight, twilight, midnight, the abyss and the hadal trench.
-- **Feed the fish.** Fish follow the cursor (or your finger). A click drops glowing pellets and nearby fish race to eat them. A small counter keeps score.
-- **Waves everywhere.** SVG wave dividers that calm with depth, an animated wordmark, and a wave in the depth meter.
-- **Live depth HUD.** Depth in metres, pressure in atmospheres, and the current zone, written straight to the DOM so scrolling never causes a React re-render.
-- **Field guide.** Thirty-five animals with their Latin names, grouped by the layer they live in.
-- **Photographic.** Real-looking animals float through the scene as cut-out photographs, with looping water videos behind the text. Anything missing falls back to an animal drawn in code.
-- **Pro details.** Preloader that dives from 0 to 11,000 m, custom scrollbar, brand mark and favicon, scroll reveals, footer, and a join form backed by MongoDB.
+- **Scroll-driven dive.** One continuous 3D scene. Fog, colour, light and particles change smoothly across the five zones.
+- **A field guide of 72 animals.** Every species has a Latin name and a short note, grouped by the layer it lives in. The deep zones are full of real animals: snailfish, dumbo octopus, glass sponges, hadal sea lilies.
+- **Feed the fish.** Fish follow the cursor or your finger. A click drops glowing pellets and nearby fish race to eat them. A counter keeps score.
+- **Layered video water.** Eighteen looping clips are cross-faded by depth behind the 3D animals: kelp, a wreck, a reef, rock arches, a glowing cave, volcanic vents and black trench water.
+- **Procedural sound.** Ambient sound is generated in the browser with the Web Audio API: surface waves, then a calm melody and pad for each zone, plus small sounds for clicks and bubbles. It starts after the first interaction and can be muted.
+- **Live depth HUD.** Depth in metres, pressure in atmospheres and the current zone, written straight to the DOM so scrolling never triggers a React re-render.
+- **Custom dive rail.** A slim scroll rail with a bead that tracks depth, a back-to-top button and an auto-dive button that glides to the bottom.
+- **Preloader.** A water-rise animation that runs on the compositor, so it stays smooth while the page loads.
+- **Join form.** A short sign-up form backed by MongoDB, with demo mode when no database is configured.
 - **Made to be found.** Metadata, Open Graph and Twitter images, JSON-LD, sitemap, robots and a web manifest.
+
+## The five zones
+
+<p align="center">
+  <img src="docs/media/zones.jpg" alt="One frame from each zone: sunlight, twilight, midnight, abyss and hadal" width="100%">
+</p>
+
+| Zone | Depth | What changes |
+| --- | --- | --- |
+| Sunlight (epipelagic) | 0 to 200 m | Warm light, kelp, reef, sand and a wreck. Tuna, turtles, whales. |
+| Twilight (mesopelagic) | 200 to 1,000 m | Light fades to blue. Lanternfish, giant squid, rock arches. |
+| Midnight (bathypelagic) | 1,000 to 4,000 m | Near black. Bioluminescence and glass-clear jellies. |
+| Abyss (abyssopelagic) | 4,000 to 6,000 m | Cold and still. Dumbo octopus, anglerfish, a glowing cave and vents. |
+| Hadal (hadopelagic) | 6,000 to 11,000 m | Trench water at over 1,000 atmospheres. Snailfish, sea lilies and glass sponges. |
+
+<p align="center">
+  <img src="docs/media/hadal-field-guide.jpg" alt="Sixteen hadal and abyssal species from the field guide" width="720">
+</p>
 
 ## Tech stack
 
@@ -42,30 +86,50 @@ Scroll and the camera sinks. The light fades, the water calms, the pressure clim
 | Framework | Next.js (App Router), React, TypeScript |
 | Styling | Tailwind CSS v4, design tokens in `globals.css` |
 | 3D | three.js, React Three Fiber, custom GLSL injected with `onBeforeCompile` |
+| Audio | Web Audio API, no audio files |
 | Data | MongoDB with Mongoose (optional) |
-| Type | Instrument Serif, Manrope, IBM Plex Mono via `next/font` |
-| Media | sharp for processing images and video loops |
+| Type | Instrument Serif, Manrope, IBM Plex Mono through `next/font` |
+| Media | sharp for images, short H.264 loops for water |
 | Hosting | Vercel |
 
-## How it works
+## Architecture
 
-- **Scroll to depth.** `ScrollDriver` maps the page scroll onto a zone position from 0 to 5 and eases it. A plain `store` object shares that value with the scene and the HUD.
-- **One scene, five zones.** `Scene` renders the water surface, light rays and two particle layers. `Rig` updates fog, colour and lights once per frame, and moves the camera down the water column.
-- **Animals.** `Fauna` places every species. Fish are instanced meshes with a swim animation in the vertex shader. If `public/creatures/<name>.webp` exists, a billboard sprite school replaces the drawn version.
-- **The cursor game.** `PointerLayer` collects pointer and touch input. `Followers` simulates a school in camera space, so it works at any depth, and handles pellets, eating and turning.
-- **Fallbacks.** No WebGL, reduced motion or data saver? The content still works, and heavy extras switch off.
+Everything revolves around one idea: **scroll position becomes a depth number**, and every layer reads that number.
+
+```text
+ scroll ──► ScrollDriver ──► store.current (0..5, eased)
+                                   │
+        ┌──────────────┬───────────┼────────────────┬───────────────┐
+        ▼              ▼           ▼                ▼               ▼
+   VideoLayers     3D scene       Hud          DiveRail          sound
+ (cross-fade by   (fog, light,  (depth, zone, (rail bead,     (zone melody,
+  depth, plays    animals,      pressure, no   auto-dive)      waves, bubbles)
+  only if seen)   followers)    re-render)
+```
+
+- **Scroll to depth.** `ScrollDriver` maps the `#zones` block onto 0 to 5 (zone `i` occupies `i` to `i + 1`) and eases it. `store.after` goes from 0 to 1 over the first screen below the zones, which is how the page after the dive keeps its own backdrop. A plain mutable `store` shares the values, so the render loop never waits on React state.
+- **Layers.** Back to front: the water colour, `VideoLayers`, the transparent R3F canvas, the page content, the HUD and rail, the cursor layer and the preloader.
+- **Video layers.** A table maps each clip to an opacity curve over depth. A clip only plays while it is visible, the first few preload and the rest are fetched one at a time after the page settles. Reduced motion and data saver switch them off.
+- **Animals.** `species.ts` describes every school: image, count, size, speed and zone. `SpriteSchool` draws each one as instanced billboards. Swimmers turn around and bend their tail in a small shader, jellies pulse, and stalked animals drift slowly. If an image is missing, a version drawn in code takes over.
+- **Cursor game.** `PointerLayer` collects pointer and touch input. `Followers` simulates a school in camera space so it works at any depth, and handles pellets, eating and turning.
+- **Sound.** `lib/sound.ts` builds every sound with oscillators, filtered noise, a generated reverb and an echo. Each zone has its own mood: a pad and a slow bell melody. The sound state is a tiny external store consumed with `useSyncExternalStore`.
+- **Fallbacks.** No WebGL, reduced motion or data saver? The content still works and the heavy extras switch off.
 
 ## Project structure
 
 ```text
 src/
   app/                 routes, metadata, icons, sitemap, join API
-  components/          page sections, HUD, preloader, cursor layer
-    scene/             the 3D scene: environment, fauna, followers, shaders
-  lib/                 zone copy, shared store, SEO config, helpers
+  components/          page sections, HUD, dive rail, preloader, sound toggle, video layers
+    scene/             the 3D scene: environment, fauna, sprites, followers, shaders
+  lib/                 zone copy, species table, store, sound, SEO config, helpers
   models/              Mongoose model for sign-ups
 scripts/media.mjs      turns generated images and video into site-ready files
-docs/                  banner and the prompt guide for photographic media
+public/
+  creatures/           cut-out animals (webp, transparent)
+  video/               looping water scenes (mp4)
+docs/                  banner, README images and the prompt guide for media
+.github/               CI workflow, issue and pull request templates
 ```
 
 ## Getting started
@@ -73,6 +137,8 @@ docs/                  banner and the prompt guide for photographic media
 Requires Node.js 20 or newer.
 
 ```bash
+git clone https://github.com/lamiakajal/lamina.git
+cd lamina
 npm install
 cp .env.example .env.local
 npm run dev
@@ -80,31 +146,33 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Environment variables
+
 | Variable | Purpose |
 | --- | --- |
 | `MONGODB_URI` | Optional. Connection string for saving sign-ups. Without it the form runs in demo mode and stores nothing. |
 | `NEXT_PUBLIC_SITE_URL` | Public URL, used for canonical links, the sitemap and social previews. |
 
-## Photographic media
+## Media pipeline
 
-The processed photos and loops are committed in `public/`. They are AI-generated images and video. [docs/ASSET-PROMPTS.md](docs/ASSET-PROMPTS.md) lists the prompts and file names. To add or replace one, put the file in `media-src/` (the folder is not committed) and run:
+The processed animals and loops are committed in `public/`. [docs/ASSET-PROMPTS.md](docs/ASSET-PROMPTS.md) lists the prompts and file names. To add or replace one, put the file in `media-src/creatures/` or `media-src/video/` (the folder is not committed) and run:
 
 ```bash
 npm run media
 ```
 
-The script resizes and converts them into `public/` and writes the manifest the scene reads. White-background photos need a transparent cut-out first, which the script warns about. Anything missing falls back to the version drawn in code.
+The script resizes images to WebP, copies the videos and writes `src/lib/media.generated.json`, the manifest the scene reads. Animals need a transparent background first; the script warns when it finds none. A new animal also needs one line in `src/lib/species.ts` (how it swims) and one in `src/lib/zones.ts` (its field-guide card).
 
-## Devices and browsers
+## Performance and accessibility
 
-Lamina is built for desktop and mobile.
-
-- Layout is responsive from small phones to wide monitors, with safe-area padding for notched screens.
-- On phones and low-power machines the scene uses fewer particles and fewer animals, and caps the pixel ratio.
+- Fewer particles, fewer animals and a capped pixel ratio on phones and low-power machines.
+- Videos only play while visible, and are skipped with the data saver or reduced-motion settings.
 - Touch works: dragging moves the school, tapping drops food.
-- A device without WebGL still gets all of the content. Reduced-motion settings turn off the drifting waves, the video loops and the cursor game.
+- Text carries a thin outline and glow so it stays readable over any water video.
+- Keyboard focus is visible, and the sound toggle and dive rail are real buttons.
+- A device without WebGL still gets all of the content.
 
-Heavy 3D on a very old phone can still be slow. That is the main thing to check on real hardware.
+Heavy 3D on a very old phone can still be slow. Real hardware is the thing to test.
 
 ## Scripts
 
@@ -116,26 +184,35 @@ Heavy 3D on a very old phone can still be slow. That is the main thing to check 
 | `npm run typecheck` | TypeScript check |
 | `npm run media` | Process images and video from `media-src/` |
 
+## Deployment
+
+The site is deployed on Vercel. Import the repo, set `NEXT_PUBLIC_SITE_URL` (and `MONGODB_URI` to store sign-ups) and deploy. Every push to `main` redeploys.
+
 ## Roadmap
 
 - [x] Scroll-driven 3D descent with five zones
 - [x] Cursor and touch game with food
-- [x] Preloader, footer, brand mark, responsive layout
-- [x] Photographic animals and video loops
-- [ ] Ambient sound that deepens with the dive
-- [ ] Per-zone species pages
+- [x] Preloader, brand mark, responsive layout
+- [x] Cut-out animals and layered video water
+- [x] Ambient sound that changes with depth
+- [x] Field guide of 72 species
+- [ ] Per-species pages
 - [ ] Performance pass on low-end phones
 
-## Notes
+## Contributing
 
-- Depth and pressure figures are rounded for storytelling. For real data see [NOAA Ocean Exploration](https://oceanexplorer.noaa.gov).
+Bug reports and suggestions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+
+## Credits
+
+- Depth and pressure figures are rounded. For real data see [NOAA Ocean Exploration](https://oceanexplorer.noaa.gov).
+- Marine imagery and video loops are AI-generated illustrations of real species and places.
 - Fonts are open source under the SIL Open Font License.
 
 ## Author
 
 Made by [Lamia Kajal](https://lamiakajal.com), full-stack developer.
 
-- Live site: [lamina-lamiakajal.vercel.app](https://lamina-lamiakajal.vercel.app)
 - Portfolio: [lamiakajal.com](https://lamiakajal.com)
 - GitHub: [github.com/lamiakajal](https://github.com/lamiakajal)
 - LinkedIn: [linkedin.com/in/lamiakajal](https://www.linkedin.com/in/lamiakajal)
@@ -144,4 +221,4 @@ Made by [Lamia Kajal](https://lamiakajal.com), full-stack developer.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © Lamia Kajal

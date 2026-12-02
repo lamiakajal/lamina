@@ -37,20 +37,85 @@ export function subscribe(l: () => void): () => void {
   return () => listeners.delete(l);
 }
 export const getSnapshot = () => snapshot;
-export const getServerSnapshot = () => ({ enabled: true, running: false });
+const serverSnapshot = { enabled: true, running: false };
+export const getServerSnapshot = () => serverSnapshot;
 
-// values at the start of each layer; in between they are blended smoothly
-const BODY_HZ = [1100, 700, 380, 220, 140, 90]; // how bright the water sounds
-const BODY_GAIN = [0.5, 0.45, 0.4, 0.33, 0.27, 0.2];
-const SWISH_GAIN = [0.12, 0.09, 0.05, 0.03, 0.015, 0.008]; // moving water
+// how loud each layer is at the start of each zone; in between it blends smoothly
+const WAVES = [0.55, 0.12, 0.02, 0, 0, 0]; // surface waves, only near the top
+const BODY_HZ = [900, 600, 360, 220, 150, 100]; // how bright the underwater hum sounds
+const BODY_GAIN = [0.1, 0.16, 0.18, 0.17, 0.14, 0.1];
 const DRONE_HZ = [98, 82, 65, 52, 41, 34];
-const DRONE_GAIN = [0, 0.04, 0.08, 0.1, 0.11, 0.12];
-const BUBBLE_EVERY = [1.2, 1.8, 4, 8, 14, 25]; // seconds between bubbles
+const DRONE_GAIN = [0, 0.03, 0.05, 0.07, 0.08, 0.08];
+const BUBBLE_EVERY = [1.4, 2.2, 5, 9, 16, 28]; // seconds between bubbles
+
+// Every layer has its own key, tempo and a four-bar loop: a chord, and a short tune over it.
+// Notes are MIDI numbers; a tune note is [note, start beat, length in beats].
+type Note = [number, number, number];
+type Bar = { chord: number[]; tune: Note[] };
+type Mood = { bpm: number; bars: Bar[]; rest: number; tuneLevel: number; padLevel: number };
+const MOODS: Mood[] = [
+  // sunlight: C major, bright and open
+  {
+    bpm: 60, rest: 0, tuneLevel: 0.11, padLevel: 0.075,
+    bars: [
+      { chord: [48, 55, 59, 64], tune: [[76, 0, 1.5], [72, 1.5, 0.5], [74, 2, 1], [71, 3, 1]] },
+      { chord: [45, 52, 55, 60, 64], tune: [[69, 0, 1], [72, 1, 1], [76, 2, 1.5], [74, 3.5, 0.5]] },
+      { chord: [41, 48, 52, 57, 64], tune: [[72, 0, 1.5], [69, 1.5, 0.5], [67, 2, 1], [69, 3, 1]] },
+      { chord: [43, 50, 55, 59, 64], tune: [[67, 0, 1], [71, 1, 1], [74, 2, 2]] },
+    ],
+  },
+  // twilight: A minor, softer and bluer
+  {
+    bpm: 52, rest: 0.1, tuneLevel: 0.095, padLevel: 0.075,
+    bars: [
+      { chord: [45, 52, 55, 59, 64], tune: [[76, 0, 2], [72, 2, 1], [71, 3, 1]] },
+      { chord: [41, 48, 52, 57, 64], tune: [[69, 0, 2], [72, 2, 2]] },
+      { chord: [48, 55, 59, 64], tune: [[67, 0, 1.5], [71, 1.5, 0.5], [72, 2, 2]] },
+      { chord: [40, 47, 52, 55, 62], tune: [[71, 0, 1], [69, 1, 1], [64, 2, 2]] },
+    ],
+  },
+  // midnight: D dorian, slow and low
+  {
+    bpm: 44, rest: 0.3, tuneLevel: 0.085, padLevel: 0.08,
+    bars: [
+      { chord: [38, 45, 48, 53, 60], tune: [[69, 0, 2], [65, 2, 2]] },
+      { chord: [34, 46, 50, 53, 57], tune: [[62, 0, 2], [65, 2, 1], [67, 3, 1]] },
+      { chord: [41, 48, 52, 57], tune: [[64, 0, 3], [60, 3, 1]] },
+      { chord: [36, 43, 52, 59], tune: [[62, 0, 2], [60, 2, 2]] },
+    ],
+  },
+  // abyss: F lydian, wide and sparse
+  {
+    bpm: 38, rest: 0.45, tuneLevel: 0.075, padLevel: 0.085,
+    bars: [
+      { chord: [29, 36, 41, 48, 52], tune: [[60, 0, 4]] },
+      { chord: [26, 38, 45, 48, 53], tune: [[57, 0, 2], [53, 2, 2]] },
+      { chord: [34, 41, 46, 50, 57], tune: [[62, 0, 4]] },
+      { chord: [36, 43, 48, 53], tune: [[60, 0, 2], [57, 2, 2]] },
+    ],
+  },
+  // hadal: one deep chord and the odd far-away tone
+  {
+    bpm: 32, rest: 0.6, tuneLevel: 0.06, padLevel: 0.09,
+    bars: [
+      { chord: [24, 31, 36, 43], tune: [[55, 0, 4]] },
+      { chord: [24, 31, 36, 43], tune: [[48, 0, 4]] },
+      { chord: [22, 29, 36, 41], tune: [[53, 0, 4]] },
+      { chord: [24, 31, 36, 43], tune: [[60, 0, 4]] },
+    ],
+  },
+];
+
+const hz = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
 
 function blend(table: number[], t: number): number {
   const c = Math.min(table.length - 1, Math.max(0, t));
   const i = Math.min(table.length - 2, Math.floor(c));
   return table[i] + (table[i + 1] - table[i]) * (c - i);
+}
+
+function zoneNow(): number {
+  return Math.min(MOODS.length - 1, Math.max(0, Math.floor(store.current)));
 }
 
 function makeNoise(c: AudioContext): AudioBuffer {
@@ -77,6 +142,23 @@ function makeNoise(c: AudioContext): AudioBuffer {
   return buf;
 }
 
+// a long, dark room made of decaying noise: it melts the notes into each other
+function makeReverb(c: AudioContext): AudioBuffer {
+  const seconds = 4.5;
+  const len = Math.floor(c.sampleRate * seconds);
+  const buf = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const decay = Math.pow(1 - i / len, 2.6);
+      lp += (Math.random() * 2 - 1 - lp) * 0.22; // keeps the tail dark and soft
+      d[i] = lp * decay;
+    }
+  }
+  return buf;
+}
+
 function build() {
   if (ctx || typeof window === "undefined") return;
   const Ctor: AC | undefined = window.AudioContext ?? (window as unknown as { webkitAudioContext?: AC }).webkitAudioContext;
@@ -87,7 +169,7 @@ function build() {
   master.gain.value = 0;
   master.connect(ctx.destination);
   ambient = ctx.createGain();
-  ambient.gain.value = 0.55;
+  ambient.gain.value = 0.6;
   ambient.connect(master);
   fx = ctx.createGain();
   fx.gain.value = 0.9;
@@ -95,7 +177,8 @@ function build() {
   noise = makeNoise(ctx);
 }
 
-let bodyLp: BiquadFilterNode, bodyGain: GainNode, swishGain: GainNode, droneOsc: OscillatorNode[], droneGain: GainNode;
+let bodyLp: BiquadFilterNode, bodyGain: GainNode, wavesLp: BiquadFilterNode, wavesGain: GainNode, droneOsc: OscillatorNode[], droneGain: GainNode;
+let reverbIn: GainNode, dryBus: GainNode, echoIn: GainNode;
 
 function startAmbient() {
   if (!ctx || !ambient || !noise || started) return;
@@ -111,49 +194,59 @@ function startAmbient() {
     return s;
   };
 
-  // the body of the water
+  // shared space for the music: a dry path, a long reverb and a soft echo
+  dryBus = c.createGain();
+  dryBus.gain.value = 0.7;
+  dryBus.connect(ambient);
+  reverbIn = c.createGain();
+  const verb = c.createConvolver();
+  verb.buffer = makeReverb(c);
+  const verbOut = c.createGain();
+  verbOut.gain.value = 1.1;
+  reverbIn.connect(verb).connect(verbOut).connect(ambient);
+  echoIn = c.createGain();
+  const echo = c.createDelay(2);
+  echo.delayTime.value = 0.62;
+  const echoFb = c.createGain();
+  echoFb.gain.value = 0.34;
+  const echoTone = c.createBiquadFilter();
+  echoTone.type = "lowpass";
+  echoTone.frequency.value = 1400;
+  echoIn.connect(echo);
+  echo.connect(echoTone).connect(echoFb).connect(echo);
+  echoTone.connect(reverbIn);
+
+  // a steady, soft underwater hum
   bodyLp = c.createBiquadFilter();
   bodyLp.type = "lowpass";
-  bodyLp.Q.value = 1.1;
+  bodyLp.Q.value = 0.7;
   bodyGain = c.createGain();
-  loopNoise(1).connect(bodyLp).connect(bodyGain).connect(ambient);
-  const lfo1 = c.createOscillator();
-  lfo1.frequency.value = 0.06;
-  const lfo1Amt = c.createGain();
-  lfo1Amt.gain.value = 120;
-  lfo1.connect(lfo1Amt).connect(bodyLp.frequency);
-  lfo1.start();
+  loopNoise(0.9).connect(bodyLp).connect(bodyGain).connect(ambient);
 
-  // water moving past, a slow swell in the mid range
-  const swishBp = c.createBiquadFilter();
-  swishBp.type = "bandpass";
-  swishBp.frequency.value = 520;
-  swishBp.Q.value = 0.8;
-  swishGain = c.createGain();
-  loopNoise(0.83).connect(swishBp).connect(swishGain).connect(ambient);
-  const lfo2 = c.createOscillator();
-  lfo2.frequency.value = 0.11;
-  const lfo2Amt = c.createGain();
-  lfo2Amt.gain.value = 0.5;
-  lfo2.connect(lfo2Amt).connect(swishGain.gain);
-  lfo2.start();
+  // surface waves: a swell that rises and falls, brighter on the crest
+  wavesLp = c.createBiquadFilter();
+  wavesLp.type = "lowpass";
+  wavesLp.frequency.value = 500;
+  wavesLp.Q.value = 0.5;
+  wavesGain = c.createGain();
+  wavesGain.gain.value = 0;
+  loopNoise(1.1).connect(wavesLp).connect(wavesGain).connect(ambient);
 
-  // a low drone that grows with depth: two slightly different pitches beat slowly
+  // a low drone that grows with depth
   const droneLp = c.createBiquadFilter();
   droneLp.type = "lowpass";
-  droneLp.frequency.value = 420;
+  droneLp.frequency.value = 380;
   droneGain = c.createGain();
   droneGain.gain.value = 0;
   droneOsc = [c.createOscillator(), c.createOscillator(), c.createOscillator()];
-  droneOsc[0].type = "triangle";
-  droneOsc[1].type = "sine";
+  droneOsc[0].type = "sine";
+  droneOsc[1].type = "triangle";
   droneOsc[2].type = "sine";
-  const levels = [1, 0.8, 0.25];
-  droneOsc.forEach((o, i) => {
+  [1, 0.6, 0.3].forEach((lvl, i) => {
     const g = c.createGain();
-    g.gain.value = levels[i];
-    o.connect(g).connect(droneLp);
-    o.start();
+    g.gain.value = lvl;
+    droneOsc[i].connect(g).connect(droneLp);
+    droneOsc[i].start();
   });
   droneLp.connect(droneGain).connect(ambient);
 
@@ -161,23 +254,144 @@ function startAmbient() {
     if (!ctx || ctx.state !== "running") return;
     const t = store.current;
     const now = ctx.currentTime;
-    bodyLp.frequency.setTargetAtTime(blend(BODY_HZ, t), now, 0.6);
-    bodyGain.gain.setTargetAtTime(blend(BODY_GAIN, t), now, 0.6);
-    swishGain.gain.setTargetAtTime(blend(SWISH_GAIN, t), now, 0.6);
-    droneGain.gain.setTargetAtTime(blend(DRONE_GAIN, t), now, 0.8);
+    bodyLp.frequency.setTargetAtTime(blend(BODY_HZ, t), now, 1.2);
+    bodyGain.gain.setTargetAtTime(blend(BODY_GAIN, t), now, 1.2);
+    droneGain.gain.setTargetAtTime(blend(DRONE_GAIN, t), now, 1.5);
     const f = blend(DRONE_HZ, t);
-    droneOsc[0].frequency.setTargetAtTime(f, now, 0.8);
-    droneOsc[1].frequency.setTargetAtTime(f * 1.006, now, 0.8);
-    droneOsc[2].frequency.setTargetAtTime(f * 2, now, 0.8);
+    droneOsc[0].frequency.setTargetAtTime(f, now, 1.5);
+    droneOsc[1].frequency.setTargetAtTime(f * 1.004, now, 1.5);
+    droneOsc[2].frequency.setTargetAtTime(f * 2, now, 1.5);
   };
-  window.setInterval(follow, 160);
+  window.setInterval(follow, 200);
   follow();
 
+  // one wave: it builds for a few seconds, crests, and slides back
+  const wave = () => {
+    if (ctx && ctx.state === "running" && enabled) {
+      const level = blend(WAVES, store.current);
+      const now = ctx.currentTime;
+      const up = 2.6 + Math.random() * 1.4;
+      const down = 3.4 + Math.random() * 2;
+      wavesGain.gain.cancelScheduledValues(now);
+      wavesGain.gain.setValueAtTime(wavesGain.gain.value, now);
+      wavesGain.gain.linearRampToValueAtTime(level, now + up);
+      wavesGain.gain.linearRampToValueAtTime(level * 0.18, now + up + down);
+      wavesLp.frequency.cancelScheduledValues(now);
+      wavesLp.frequency.setValueAtTime(wavesLp.frequency.value, now);
+      wavesLp.frequency.linearRampToValueAtTime(900, now + up);
+      wavesLp.frequency.linearRampToValueAtTime(380, now + up + down);
+    }
+    window.setTimeout(wave, 6500 + Math.random() * 2500);
+  };
+  wave();
+
+  // the music: one bar at a time, a chord that swells in, a soft rolling arpeggio, and a tune on top
+  let bar = 0;
+  const barLoop = () => {
+    const m = MOODS[zoneNow()];
+    const beat = 60 / m.bpm;
+    const len = beat * 4;
+    if (ctx && ctx.state === "running" && enabled) {
+      const b = m.bars[bar % m.bars.length];
+      b.chord.forEach((n, i) => padVoice(hz(n), m.padLevel / Math.sqrt(b.chord.length), i * 0.12, len * 1.25));
+      // a gentle harp-like roll through the chord
+      const roll = b.chord.slice(1).concat(b.chord[1] + 12);
+      roll.forEach((n, i) => pluck(hz(n + 12), m.tuneLevel * 0.35, i * beat * 0.75));
+      if (Math.random() >= m.rest) b.tune.forEach(([n, at]) => bell(hz(n), m.tuneLevel, at * beat + 0.05 * Math.random()));
+    }
+    bar++;
+    window.setTimeout(barLoop, len * 1000);
+  };
+  window.setTimeout(barLoop, 800);
+
   const bubbleLoop = () => {
-    if (ctx && ctx.state === "running" && enabled) bubble(0.05 + 0.05 * (1 - Math.min(1, store.current / 5)));
+    if (ctx && ctx.state === "running" && enabled) bubble(0.03 + 0.03 * (1 - Math.min(1, store.current / 5)));
     window.setTimeout(bubbleLoop, (0.5 + Math.random()) * 1000 * blend(BUBBLE_EVERY, store.current));
   };
   window.setTimeout(bubbleLoop, 1200);
+}
+
+// one voice of a chord: two gently detuned oscillators with a long swell
+function padVoice(freq: number, level: number, delay: number, dur: number) {
+  if (!ctx || !dryBus) return;
+  const t = ctx.currentTime + delay;
+  const attack = dur * 0.4;
+  const hold = dur * 0.1;
+  const release = dur * 0.9;
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = Math.min(1400, freq * 5);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(level, t + attack);
+  g.gain.setValueAtTime(level, t + attack + hold);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + attack + hold + release);
+  const types: OscillatorType[] = ["sine", "triangle", "sine"];
+  const detune = [-5, 5, 0];
+  const mul = [1, 1, 2]; // an octave above, so low notes can still be heard on small speakers
+  const amp = [1, 0.35, 0.3];
+  types.forEach((type, i) => {
+    const o = ctx!.createOscillator();
+    const og = ctx!.createGain();
+    o.type = type;
+    o.frequency.value = freq * mul[i];
+    o.detune.value = detune[i];
+    og.gain.value = amp[i];
+    o.connect(og).connect(lp);
+    o.start(t);
+    o.stop(t + attack + hold + release + 0.1);
+  });
+  lp.connect(g);
+  g.connect(dryBus);
+  g.connect(reverbIn);
+}
+
+// a soft plucked note: quick, round and short, used for the rolling arpeggio
+function pluck(freq: number, level: number, delay: number) {
+  if (!ctx || !dryBus) return;
+  const t = ctx.currentTime + delay;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(level, t + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 1500;
+  const o = ctx.createOscillator();
+  o.type = "triangle";
+  o.frequency.value = freq;
+  o.connect(lp).connect(g);
+  o.start(t);
+  o.stop(t + 2.8);
+  g.connect(dryBus);
+  g.connect(reverbIn);
+}
+
+// a soft bell: a pure tone with faint overtones, then a long tail into the echo and reverb
+function bell(freq: number, level: number, delay: number) {
+  if (!ctx || !dryBus) return;
+  const t = ctx.currentTime + delay;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(level, t + 0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2);
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 2000;
+  [[1, 1], [2, 0.22], [3.01, 0.06]].forEach(([mul, a]) => {
+    const o = ctx!.createOscillator();
+    const og = ctx!.createGain();
+    o.type = "sine";
+    o.frequency.value = freq * mul;
+    og.gain.value = a;
+    o.connect(og).connect(lp);
+    o.start(t);
+    o.stop(t + 4.4);
+  });
+  lp.connect(g);
+  g.connect(dryBus);
+  g.connect(echoIn);
+  g.connect(reverbIn);
 }
 
 function running(): boolean {
@@ -278,7 +492,7 @@ function bubble(level: number) {
 /** A drop of food hitting the water. */
 export function drop() {
   if (!running()) return;
-  blip(480, 1500, 0.09, 0.2, 0.22);
+  blip(480, 1500, 0.09, 0.13, 0.26);
 }
 
 let lastPop = 0;
@@ -289,7 +503,7 @@ export function pop() {
   if (now - lastPop < 0.08) return;
   lastPop = now;
   const f = 900 + Math.random() * 500;
-  blip(f, f * 0.35, 0.05, 0.15, 0.08);
+  blip(f, f * 0.4, 0.06, 0.09, 0.1);
 }
 
 /** A soft sonar ping with an echo, for starting or stopping the slow dive. */
@@ -330,12 +544,12 @@ function sweep(from: number, to: number, seconds: number, peak: number, type: Bi
 /** Water filling the screen while the page loads. */
 export function rise(seconds = 2.8) {
   if (!running()) return;
-  sweep(160, 2400, seconds, 0.5, "bandpass", 1.3);
+  sweep(160, 2000, seconds, 0.32, "bandpass", 1.0);
   for (let i = 0; i < 9; i++) window.setTimeout(() => running() && bubble(0.12), (i / 9) * seconds * 1000 + Math.random() * 120);
 }
 
 /** The curtain opening. */
 export function whoosh() {
   if (!running()) return;
-  sweep(2600, 260, 1.1, 0.45, "bandpass", 0.9);
+  sweep(2200, 260, 1.2, 0.28, "bandpass", 0.8);
 }
