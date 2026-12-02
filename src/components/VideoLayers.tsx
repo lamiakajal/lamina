@@ -23,15 +23,18 @@ type Layer = {
  */
 const LAYERS: Layer[] = [
   // the sunlit surface at the very top, fading out as you dive
-  { name: "hero-surface", blend: "normal", opacity: (t) => 1 - ramp(t, 0, 0.9) },
-  // the sunlit zone: kelp forest, then a wreck on the sand, then the coral reef
-  { name: "kelp-forest", blend: "normal", opacity: (t) => 0.95 * ramp(t, 0.15, 0.45) * (1 - ramp(t, 0.6, 0.85)) },
-  { name: "shipwreck", blend: "normal", opacity: (t) => 0.95 * ramp(t, 0.5, 0.8) * (1 - ramp(t, 0.95, 1.2)) },
-  { name: "reef", blend: "normal", opacity: (t) => 0.9 * ramp(t, 0.85, 1.15) * (1 - ramp(t, 1.3, 1.6)) },
+  { name: "hero-surface", blend: "normal", opacity: (t) => 1 - ramp(t, 0, 0.7) },
+  // the sunlit zone: sun from below the surface, kelp, a sandy floor, a wreck, then the reef
+  { name: "sun-rays", blend: "normal", opacity: (t) => 0.92 * ramp(t, 0.05, 0.25) * (1 - ramp(t, 0.4, 0.6)) },
+  { name: "kelp-forest", blend: "normal", opacity: (t) => 0.95 * ramp(t, 0.35, 0.55) * (1 - ramp(t, 0.65, 0.8)) },
+  { name: "sand-floor", blend: "normal", opacity: (t) => 0.92 * ramp(t, 0.6, 0.8) * (1 - ramp(t, 0.9, 1.05)) },
+  { name: "shipwreck", blend: "normal", opacity: (t) => 0.95 * ramp(t, 0.85, 1.05) * (1 - ramp(t, 1.15, 1.3)) },
+  { name: "reef", blend: "normal", opacity: (t) => 0.9 * ramp(t, 1.0, 1.2) * (1 - ramp(t, 1.35, 1.6)) },
   // slow light shafts through the upper water
   { name: "sunbeams", blend: "screen", opacity: (t) => 0.55 * ramp(t, 0.2, 0.8) * (1 - ramp(t, 1.2, 2.2)) },
-  // twilight: blue water, then a rock arch, then a dark seamount slope
+  // twilight: blue water, open water with light far above, a rock arch, then a dark seamount slope
   { name: "water-twilight", blend: "normal", opacity: (t) => ramp(t, 0.9, 1.4) },
+  { name: "open-water", blend: "normal", opacity: (t) => 0.8 * ramp(t, 1.35, 1.6) * (1 - ramp(t, 2.0, 2.3)) },
   { name: "twilight-arches", blend: "normal", opacity: (t) => 0.92 * ramp(t, 1.1, 1.45) * (1 - ramp(t, 1.65, 1.95)) },
   { name: "twilight-seamount", blend: "normal", opacity: (t) => 0.92 * ramp(t, 1.65, 1.95) * (1 - ramp(t, 2.15, 2.5)) },
   // midnight: near-black water with a rock wall and a few blue sparks
@@ -41,9 +44,9 @@ const LAYERS: Layer[] = [
   { name: "water-abyss", blend: "normal", opacity: (t) => ramp(t, 3.1, 3.8) },
   { name: "glow-cave", blend: "normal", opacity: (t) => 0.92 * ramp(t, 3.1, 3.45) * (1 - ramp(t, 3.6, 3.9)) },
   { name: "vent-field", blend: "normal", opacity: (t) => 0.9 * ramp(t, 3.7, 4.0) * (1 - ramp(t, 4.15, 4.55)) },
-  // the canyon holds until the dive ends, then gives way to the closing video if there is one
-  { name: "trench-canyon", blend: "normal", opacity: (t, after) => 0.92 * ramp(t, 4.15, 4.65) * (hasVideo("finale-deep") ? 1 - after : 1) },
-  // below the dive: the field guide, the programme and the end of the page
+  // the canyon holds until the dive ends, then lets go so the black abyss water is all that is left
+  { name: "trench-canyon", blend: "normal", opacity: (t, after) => 0.92 * ramp(t, 4.15, 4.65) * (1 - after) },
+  // optional: a pitch-black loop for below the dive (field guide to the end). Only used if the file exists.
   { name: "finale-deep", blend: "normal", opacity: (_t, after) => 0.95 * after },
 ];
 
