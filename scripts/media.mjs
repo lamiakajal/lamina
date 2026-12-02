@@ -30,7 +30,7 @@ const CUTOUT = [
   "abyssal-grenadier", "hadal-prawn", "hadal-eelpout", "faceless-cusk-eel", "hadal-scale-worm", "hadal-jellyfish",
   "hadal-anemone", "hadal-sea-lily", "hadal-brittle-star", "hadal-isopod", "hadal-glass-sponge", "predatory-tunicate",
 ];
-const VIDEOS = ["hero-surface", "sunbeams", "reef", "water-twilight", "water-midnight", "water-abyss", "kelp-forest", "vent-field", "trench-canyon", "finale-deep", "shipwreck", "twilight-arches", "twilight-seamount", "midnight-wall", "glow-cave", "sun-rays", "sand-floor", "open-water"];
+const VIDEOS = ["hero-surface", "sunbeams", "reef", "water-twilight", "water-midnight", "water-abyss", "kelp-forest", "vent-field", "finale-deep", "shipwreck", "twilight-arches", "twilight-seamount", "midnight-wall", "glow-cave", "sun-rays", "sand-floor", "open-water", "hadal-dark"];
 
 const list = (dir, re) => (existsSync(dir) ? readdirSync(dir).filter((f) => re.test(f)) : []);
 
