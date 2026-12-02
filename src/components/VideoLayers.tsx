@@ -24,22 +24,31 @@ type Layer = {
 const LAYERS: Layer[] = [
   // the sunlit surface at the very top, fading out as you dive
   { name: "hero-surface", blend: "normal", opacity: (t) => 1 - ramp(t, 0, 0.9) },
-  // kelp forest first, then the coral reef, both inside the sunlit zone
-  { name: "kelp-forest", blend: "normal", opacity: (t) => 0.95 * ramp(t, 0.15, 0.5) * (1 - ramp(t, 0.7, 1.0)) },
-  { name: "reef", blend: "normal", opacity: (t) => 0.9 * ramp(t, 0.6, 0.95) * (1 - ramp(t, 1.1, 1.5)) },
+  // the sunlit zone: kelp forest, then a wreck on the sand, then the coral reef
+  { name: "kelp-forest", blend: "normal", opacity: (t) => 0.95 * ramp(t, 0.15, 0.45) * (1 - ramp(t, 0.6, 0.85)) },
+  { name: "shipwreck", blend: "normal", opacity: (t) => 0.95 * ramp(t, 0.5, 0.8) * (1 - ramp(t, 0.95, 1.2)) },
+  { name: "reef", blend: "normal", opacity: (t) => 0.9 * ramp(t, 0.85, 1.15) * (1 - ramp(t, 1.3, 1.6)) },
   // slow light shafts through the upper water
   { name: "sunbeams", blend: "screen", opacity: (t) => 0.55 * ramp(t, 0.2, 0.8) * (1 - ramp(t, 1.2, 2.2)) },
-  // twilight, midnight and the deep: each one fades in over the one before
+  // twilight: blue water, then a rock arch, then a dark seamount slope
   { name: "water-twilight", blend: "normal", opacity: (t) => ramp(t, 0.9, 1.4) },
+  { name: "twilight-arches", blend: "normal", opacity: (t) => 0.92 * ramp(t, 1.1, 1.45) * (1 - ramp(t, 1.65, 1.95)) },
+  { name: "twilight-seamount", blend: "normal", opacity: (t) => 0.92 * ramp(t, 1.65, 1.95) * (1 - ramp(t, 2.15, 2.5)) },
+  // midnight: near-black water with a rock wall and a few blue sparks
   { name: "water-midnight", blend: "normal", opacity: (t) => ramp(t, 1.9, 2.5) },
+  { name: "midnight-wall", blend: "normal", opacity: (t) => 0.92 * ramp(t, 2.3, 2.7) * (1 - ramp(t, 3.0, 3.3)) },
+  // the abyss: dark water, a glowing cave, then volcanic vents
   { name: "water-abyss", blend: "normal", opacity: (t) => ramp(t, 3.1, 3.8) },
-  // the seafloor: volcanic vents in the abyss, then the trench walls in the hadal zone
-  { name: "vent-field", blend: "normal", opacity: (t) => 0.9 * ramp(t, 3.35, 3.85) * (1 - ramp(t, 4.15, 4.55)) },
+  { name: "glow-cave", blend: "normal", opacity: (t) => 0.92 * ramp(t, 3.1, 3.45) * (1 - ramp(t, 3.6, 3.9)) },
+  { name: "vent-field", blend: "normal", opacity: (t) => 0.9 * ramp(t, 3.7, 4.0) * (1 - ramp(t, 4.15, 4.55)) },
   // the canyon holds until the dive ends, then gives way to the closing video if there is one
   { name: "trench-canyon", blend: "normal", opacity: (t, after) => 0.92 * ramp(t, 4.15, 4.65) * (hasVideo("finale-deep") ? 1 - after : 1) },
   // below the dive: the field guide, the programme and the end of the page
   { name: "finale-deep", blend: "normal", opacity: (_t, after) => 0.95 * after },
 ];
+
+// the first few loops load straight away, the rest a little later
+const FIRST = 4;
 
 export default function VideoLayers() {
   const refs = useRef<(HTMLVideoElement | null)[]>([]);
@@ -78,6 +87,26 @@ export default function VideoLayers() {
     return () => cancelAnimationFrame(raf);
   }, [allowed]);
 
+  // with this many loops, fetch the deep ones one at a time once the page has settled
+  useEffect(() => {
+    if (!allowed) return;
+    const timers: number[] = [];
+    const warm = () => {
+      refs.current.forEach((v, i) => {
+        if (!v || i < FIRST) return;
+        timers.push(
+          window.setTimeout(() => {
+            v.preload = "auto";
+            v.load();
+          }, 1500 * (i - FIRST + 1)),
+        );
+      });
+    };
+    if (document.readyState === "complete") timers.push(window.setTimeout(warm, 2500));
+    else window.addEventListener("load", () => timers.push(window.setTimeout(warm, 2500)), { once: true });
+    return () => timers.forEach(window.clearTimeout);
+  }, [allowed]);
+
   if (!allowed) return null;
 
   const base = "pointer-events-none fixed inset-0 z-[1] h-full w-full object-cover opacity-0";
@@ -96,7 +125,7 @@ export default function VideoLayers() {
             muted
             loop
             playsInline
-            preload="auto"
+            preload={i < FIRST ? "auto" : "metadata"}
             aria-hidden
           />
         ) : null,
