@@ -4,6 +4,9 @@ All notable changes to this project are listed here.
 
 ## Unreleased
 
+### Added
+- Depth milestones: a short caption appears as you pass real landmarks (40 m scuba limit, Titanic, Challenger Deep).
+
 ### Changed
 - Music is now five MP3 loops played through `<audio>` instead of a live synth, so it keeps playing on phones and desktops.
 - Mermaid, merfolk, siren and sea dragon appear in every zone, several of each.

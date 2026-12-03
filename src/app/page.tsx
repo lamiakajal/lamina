@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import Hud from "@/components/Hud";
 import Intro from "@/components/Intro";
+import Milestones from "@/components/Milestones";
 import PointerLayer from "@/components/PointerLayer";
 import Preloader from "@/components/Preloader";
 import Programme from "@/components/Programme";
@@ -24,6 +25,7 @@ export default function Home() {
       <PointerLayer />
       <VideoLayers />
       <Hud />
+      <Milestones />
       <DiveRail />
       <main id="top" className="relative z-10">
         <Hero />
