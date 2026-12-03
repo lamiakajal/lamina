@@ -92,3 +92,12 @@ Ask Veo for a black-screen clip, or any audio tool, and save only the sound. Abo
 4. Abyss: near silence, a faint metallic resonance
 5. Hadal: a single very low sub-bass tone, no movement, unsettling stillness
 
+
+
+## Optional: sunken palace video (legends)
+
+Name it `legend-palace.mp4` and run `npm run media`. It fades in at the bottom of the trench.
+
+```
+Seamless looping 8s video, slow camera drift through the ruins of an ancient sunken palace deep in a dark ocean, tall carved stone arches and towers covered in coral, soft teal and violet bioluminescent glow from inside the windows, drifting particles, faint light shafts from far above, no people, no animals, no text, static feel, cinematic.
+```

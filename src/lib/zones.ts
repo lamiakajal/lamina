@@ -54,6 +54,17 @@ export const ZONES: Zone[] = [
       { name: "Copperband butterflyfish", latin: "Chelmon rostratus", note: "Its long snout reaches food hidden deep in crevices.", file: "copperband-butterflyfish" },
       { name: "Blue whale", latin: "Balaenoptera musculus", note: "The largest animal known to have lived, up to about 30 metres long.", file: "blue-whale" },
       { name: "Mauve stinger", latin: "Pelagia noctiluca", note: "A drifting jelly of the upper water that glows when disturbed.", file: "pelagia-jelly" },
+      { name: "Great white shark", latin: "Carcharodon carcharias", note: "The ocean's largest predatory fish, a powerful hunter that patrols seal colonies and open water.", file: "great-white-shark" },
+      { name: "Tiger shark", latin: "Galeocerdo cuvier", note: "A striped, blunt-nosed hunter that eats almost anything, from turtles to seabirds.", file: "tiger-shark" },
+      { name: "Bull shark", latin: "Carcharhinus leucas", note: "A stocky shark that can swim far up rivers because it tolerates fresh water.", file: "bull-shark" },
+      { name: "Shortfin mako", latin: "Isurus oxyrinchus", note: "The fastest shark, a streamlined hunter that can reach about 70 km/h in short bursts.", file: "shortfin-mako" },
+      { name: "Nurse shark", latin: "Ginglymostoma cirratum", note: "A slow, nocturnal bottom-dweller that sucks up crabs and fish with whisker-like barbels.", file: "nurse-shark" },
+      { name: "Thresher shark", latin: "Alopias vulpinus", note: "Its tail is as long as its body, used to whip and stun schools of fish.", file: "thresher-shark" },
+      { name: "Amazon river dolphin", latin: "Inia geoffrensis", note: "The pink dolphin, a river species that lives in the Amazon basin rather than the open sea.", file: "pink-river-dolphin" },
+      { name: "California sea lion", latin: "Zalophus californianus", note: "A playful, noisy marine mammal that hunts fish and squid in coastal waters.", file: "california-sea-lion" },
+      { name: "Common octopus", latin: "Octopus vulgaris", note: "A clever shape-shifter that changes colour and texture in a fraction of a second.", file: "common-octopus" },
+      { name: "Leafy sea dragon", latin: "Phycodurus eques", note: "A relative of the seahorse, dressed in leaf-like fronds that make it look like drifting kelp.", file: "leafy-sea-dragon" },
+      { name: "Orca", latin: "Orcinus orca", note: "Also called the killer whale. It is the largest dolphin and hunts in family groups.", file: "orca" },
     ],
   },
   {
@@ -82,6 +93,8 @@ export const ZONES: Zone[] = [
       { name: "Crystal jelly", latin: "Aequorea victoria", note: "Glass-clear; the glow around its rim led to a famous fluorescent protein.", file: "crystal-jelly" },
       { name: "Siphonophore", latin: "Praya", note: "A drifting colony of many animals working as one, and among the longest creatures alive.", file: "siphonophore" },
       { name: "Oarfish", latin: "Regalecus glesne", note: "The longest bony fish, sometimes over 8 metres.", file: "oarfish" },
+      { name: "Megamouth shark", latin: "Megachasma pelagios", note: "A rare, gentle giant with a huge mouth that filters plankton, first found in 1976.", file: "megamouth-shark" },
+      { name: "Glass octopus", latin: "Vitreledonella richardi", note: "Almost fully transparent, so only its eyes and digestive gland are easy to see.", file: "glass-octopus" },
     ],
   },
   {
@@ -110,6 +123,7 @@ export const ZONES: Zone[] = [
       { name: "Cookiecutter shark", latin: "Isistius brasiliensis", note: "Takes round, cookie-shaped bites out of whales, tuna and even submarines.", file: "cookiecutter-shark" },
       { name: "Comb jelly", latin: "Ctenophora", note: "Beating rows of tiny hairs scatter light into rainbows.", file: "comb-jelly" },
       { name: "Sperm whale", latin: "Physeter macrocephalus", note: "Dives past 1,000 metres on a single breath to hunt squid.", file: "sperm-whale" },
+      { name: "Bluntnose sixgill shark", latin: "Hexanchus griseus", note: "An ancient shark with six gill slits instead of five, rising from the deep at night to feed.", file: "sixgill-shark" },
     ],
   },
   {
@@ -173,6 +187,14 @@ export const ZONES: Zone[] = [
       { name: "Predatory tunicate", latin: "Megalodicopia hians", note: "A ghostly, hooded sea squirt that traps drifting crustaceans in its wide translucent mouth.", file: "predatory-tunicate" },
     ],
   },
+];
+
+/** Characters from myth and story. They drift through the dive but are not real animals. */
+export const LEGENDS: Species[] = [
+  { name: "The merfolk", latin: "Legend of the sea", note: "Half human, half fish, said to live in palaces beneath the waves. Sailors' tales across the world tell of them.", file: "legend-merfolk" },
+  { name: "The mermaid", latin: "Legend of the deep", note: "A pale swimmer with a glowing tail, spotted by sailors in the dark water since ancient times.", file: "legend-mermaid" },
+  { name: "The siren", latin: "Legend of Greece", note: "In Greek myth, a winged woman whose song lured ships onto the rocks. She is not a mermaid.", file: "legend-siren" },
+  { name: "The sea dragon", latin: "Legend of the East", note: "In East Asian tales, a dragon who rules the seas and guards a glowing pearl. Not to be confused with the real leafy sea dragon.", file: "legend-sea-dragon" },
 ];
 
 export const ZONE_COUNT = ZONES.length;

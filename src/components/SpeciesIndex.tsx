@@ -1,5 +1,5 @@
 import { hasCreature } from "@/lib/media";
-import { SPECIES_COUNT, ZONES } from "@/lib/zones";
+import { LEGENDS, SPECIES_COUNT, ZONES } from "@/lib/zones";
 import { LaminaMark } from "./LaminaLogo";
 import Reveal from "./Reveal";
 
@@ -57,6 +57,36 @@ export default function SpeciesIndex() {
               </ul>
             </div>
           ))}
+
+          <div>
+            <Reveal className="flex items-baseline justify-between gap-6 border-b border-pearl/20 pb-4">
+              <h3 className="font-display text-3xl sm:text-4xl">
+                <span className="mr-4 font-mono text-sm text-brass">06</span>
+                Legends
+              </h3>
+              <p className="eyebrow hidden text-[0.65rem] text-pearl/78 sm:block">Not real animals</p>
+            </Reveal>
+            <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {LEGENDS.map((s, i) => (
+                <li key={s.name}>
+                  <Reveal delay={(i % 3) * 80} className="glass h-full p-4">
+                    <figure className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl">
+                      {s.file && hasCreature(s.file) ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={`/creatures/${s.file}.webp`} alt={s.name} loading="lazy" className="h-full w-full object-contain p-4" />
+                      ) : (
+                        <LaminaMark size={44} className="text-pearl/20" />
+                      )}
+                    </figure>
+                    <p className="eyebrow mt-4 text-[0.62rem] text-brass">Legend, not a real animal</p>
+                    <h4 className="mt-1 text-lg font-medium text-pearl">{s.name}</h4>
+                    <p className="font-display text-base italic text-aqua/90">{s.latin}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-pearl/85">{s.note}</p>
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

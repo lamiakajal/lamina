@@ -46,6 +46,8 @@ const LAYERS: Layer[] = [
   { name: "vent-field", blend: "normal", opacity: (t) => 0.9 * ramp(t, 3.7, 4.0) * (1 - ramp(t, 4.15, 4.55)) },
   // the trench: almost black water with a few drifting specks
   { name: "hadal-dark", blend: "normal", opacity: (t) => 0.95 * ramp(t, 4.2, 4.6) },
+  // optional: a sunken palace for the legends, shown at the bottom of the trench. Only used if the file exists.
+  { name: "legend-palace", blend: "normal", opacity: (t) => 0.85 * ramp(t, 4.6, 4.95) },
   // below the dive (field guide to the end of the page): the same black water, a little denser
   { name: "finale-deep", blend: "normal", opacity: (_t, after) => 0.95 * after },
 ];

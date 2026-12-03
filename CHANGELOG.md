@@ -5,6 +5,8 @@ All notable changes to this project are listed here.
 ## [Unreleased]
 
 ### Added
+- Eleven sunlight animals (six sharks, orca, sea lion, octopus, river dolphin, leafy sea dragon), a megamouth shark, a glass octopus and a sixgill shark.
+- A Legends section with merfolk, a mermaid, a siren and a sea dragon, each marked as not real.
 - Twelve more hadal species, with fewer repeats of each animal.
 - Sun rays, sandy floor and open-water video scenes.
 - Black trench water for the hadal zone and the end of the page.
