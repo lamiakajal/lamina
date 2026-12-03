@@ -51,7 +51,7 @@ Scroll and the camera sinks. The light fades, the water calms, the pressure clim
 ## Highlights
 
 - **Scroll-driven dive.** One continuous 3D scene. Fog, colour, light and particles change smoothly across the five zones.
-- **A field guide of 72 animals.** Every species has a Latin name and a short note, grouped by the layer it lives in. The deep zones are full of real animals: snailfish, dumbo octopus, glass sponges, hadal sea lilies.
+- **A field guide of 85 animals.** Every species has a Latin name and a short note, grouped by the layer it lives in: great white and thresher sharks, orcas, glass octopus, snailfish, glass sponges, hadal sea lilies. A separate Legends section holds four characters from myth (merfolk, a mermaid, a siren and a sea dragon), clearly marked as not real.
 - **Feed the fish.** Fish follow the cursor or your finger. A click drops glowing pellets and nearby fish race to eat them. A counter keeps score.
 - **Layered video water.** Eighteen looping clips are cross-faded by depth behind the 3D animals: kelp, a wreck, a reef, rock arches, a glowing cave, volcanic vents and black trench water.
 - **Procedural sound.** Ambient sound is generated in the browser with the Web Audio API: surface waves, then a calm melody and pad for each zone, plus small sounds for clicks and bubbles. It starts after the first interaction and can be muted.
@@ -195,7 +195,7 @@ The site is deployed on Vercel. Import the repo, set `NEXT_PUBLIC_SITE_URL` (and
 - [x] Preloader, brand mark, responsive layout
 - [x] Cut-out animals and layered video water
 - [x] Ambient sound that changes with depth
-- [x] Field guide of 72 species
+- [x] Field guide of 85 species and four legends
 - [ ] Per-species pages
 - [ ] Performance pass on low-end phones
 
