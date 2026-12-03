@@ -36,6 +36,18 @@ export const SPECIES: Species[] = [
   { file: "royal-gramma", mode: "alpha", zone: 0, count: 8, length: 0.8, speed: 0.11, rx: 9, rz: 5, cz: -5, spreadY: 5, spreadA: 1, dir: -1 },
   { file: "emperor-angelfish", mode: "alpha", zone: 0, count: 3, length: 1.3, speed: 0.07, rx: 9, rz: 5, cz: -4, spreadY: 4, spreadA: 2.8 },
   { file: "copperband-butterflyfish", mode: "alpha", zone: 0, count: 5, length: 0.95, speed: 0.09, rx: 8, rz: 4, cz: -4, spreadY: 4, spreadA: 1.6 },
+  // sunlight: sharks, marine mammals and a few big hunters
+  { file: "great-white-shark", mode: "alpha", zone: 0, count: 1, length: 5.2, speed: 0.1, rx: 16, rz: 8, cz: -9, spreadY: 5, spreadA: 2.5 },
+  { file: "tiger-shark", mode: "alpha", zone: 0, count: 1, length: 4.6, speed: 0.08, rx: 15, rz: 8, cz: -9, spreadY: 5, spreadA: 2.8, dir: -1 },
+  { file: "bull-shark", mode: "alpha", zone: 0, count: 1, length: 3.8, speed: 0.09, rx: 14, rz: 7, cz: -8, spreadY: 5, spreadA: 2.2 },
+  { file: "shortfin-mako", mode: "alpha", zone: 0, count: 1, length: 3.4, speed: 0.2, rx: 15, rz: 7, cz: -8, spreadY: 5, spreadA: 1.6, dir: -1 },
+  { file: "nurse-shark", mode: "alpha", zone: 0, count: 1, length: 3.6, speed: 0.05, rx: 13, rz: 7, cz: -8, spreadY: 3, spreadA: 3 },
+  { file: "thresher-shark", mode: "alpha", zone: 0, count: 1, length: 4, speed: 0.12, rx: 14, rz: 7, cz: -8, spreadY: 5, spreadA: 2 },
+  { file: "pink-river-dolphin", mode: "alpha", zone: 0, count: 2, length: 3, speed: 0.11, rx: 13, rz: 6, cz: -7, spreadY: 4, spreadA: 1.2, dir: -1 },
+  { file: "california-sea-lion", mode: "alpha", zone: 0, count: 2, length: 2.6, speed: 0.12, rx: 12, rz: 6, cz: -6, spreadY: 4, spreadA: 1.8 },
+  { file: "common-octopus", mode: "alpha", zone: 0, count: 1, length: 2.2, speed: 0.05, rx: 9, rz: 5, cz: -5, spreadY: 3, spreadA: 2.4, dir: -1, pulse: 0.04 },
+  { file: "leafy-sea-dragon", mode: "alpha", zone: 0, count: 1, length: 1.8, speed: 0.02, rx: 8, rz: 4, cz: -4, spreadY: 3, spreadA: 2.4, flip: false, pulse: 0.02 },
+  { file: "orca", mode: "alpha", zone: 0, count: 1, length: 6.4, speed: 0.07, rx: 16, rz: 8, cz: -11, spreadY: 4, spreadA: 2, dir: -1 },
   // twilight
   { file: "swordfish", mode: "alpha", zone: 1, count: 3, length: 3.8, speed: 0.17, rx: 14, rz: 7, cz: -7, spreadY: 5, spreadA: 1.5 },
   { file: "sunfish", mode: "alpha", zone: 1, count: 1, length: 2.4, speed: 0.04, rx: 9, rz: 5, cz: -6, spreadY: 3, spreadA: 0.1, dir: -1 },
@@ -97,4 +109,14 @@ export const SPECIES: Species[] = [
   { file: "sea-turtle", mode: "alpha", zone: -0.48, count: 1, length: 3, speed: 0.05, rx: 9, rz: 5, cz: -5, spreadY: 2, spreadA: 0.1, fixed: true, seed: 105 },
   { file: "blue-tang", mode: "alpha", zone: -0.48, count: 5, length: 1, speed: 0.12, rx: 9, rz: 5, cz: -4, spreadY: 4, spreadA: 1.2, dir: -1, fixed: true, seed: 106 },
   { file: "clownfish", mode: "alpha", zone: -0.48, count: 4, length: 0.85, speed: 0.1, rx: 8, rz: 4, cz: -3, spreadY: 4, spreadA: 1.5, fixed: true, seed: 107 },
+  // twilight: deep-water sharks and a glass-clear octopus
+  { file: "megamouth-shark", mode: "alpha", zone: 1, count: 1, length: 5.4, speed: 0.05, rx: 14, rz: 7, cz: -9, spreadY: 5, spreadA: 2.5 },
+  { file: "glass-octopus", mode: "alpha", zone: 1, count: 1, length: 2.2, speed: 0.03, rx: 8, rz: 4, cz: -5, spreadY: 4, spreadA: 2.5, dir: -1, pulse: 0.05 },
+  // midnight: a sixgill shark
+  { file: "sixgill-shark", mode: "alpha", zone: 2, count: 1, length: 4.2, speed: 0.04, rx: 12, rz: 6, cz: -8, spreadY: 5, spreadA: 2.4 },
+  // legends: one of each, drifting slowly (not real animals)
+  { file: "legend-merfolk", mode: "alpha", zone: 1, count: 1, length: 3.2, speed: 0.03, rx: 10, rz: 5, cz: -7, spreadY: 5, spreadA: 2.4, dir: -1 },
+  { file: "legend-mermaid", mode: "alpha", zone: 2, count: 1, length: 3.6, speed: 0.035, rx: 11, rz: 5, cz: -7, spreadY: 5, spreadA: 2.4 },
+  { file: "legend-siren", mode: "alpha", zone: 3, count: 1, length: 3.6, speed: 0.035, rx: 11, rz: 5, cz: -7, spreadY: 5, spreadA: 2.4, dir: -1 },
+  { file: "legend-sea-dragon", mode: "alpha", zone: 4, count: 1, length: 4.2, speed: 0.03, rx: 12, rz: 6, cz: -8, spreadY: 5, spreadA: 2.4 },
 ];

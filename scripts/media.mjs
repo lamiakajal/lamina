@@ -29,8 +29,9 @@ const CUTOUT = [
   "cusk-eel", "hadal-sea-cucumber", "kermadec-snailfish", "eurythenes-amphipod",
   "abyssal-grenadier", "hadal-prawn", "hadal-eelpout", "faceless-cusk-eel", "hadal-scale-worm", "hadal-jellyfish",
   "hadal-anemone", "hadal-sea-lily", "hadal-brittle-star", "hadal-isopod", "hadal-glass-sponge", "predatory-tunicate",
+  "bull-shark", "california-sea-lion", "common-octopus", "glass-octopus", "great-white-shark", "leafy-sea-dragon", "legend-merfolk", "legend-mermaid", "legend-sea-dragon", "legend-siren", "megamouth-shark", "nurse-shark", "orca", "pink-river-dolphin", "shortfin-mako", "sixgill-shark", "thresher-shark", "tiger-shark",
 ];
-const VIDEOS = ["hero-surface", "sunbeams", "reef", "water-twilight", "water-midnight", "water-abyss", "kelp-forest", "vent-field", "finale-deep", "shipwreck", "twilight-arches", "twilight-seamount", "midnight-wall", "glow-cave", "sun-rays", "sand-floor", "open-water", "hadal-dark"];
+const VIDEOS = ["hero-surface", "sunbeams", "reef", "water-twilight", "water-midnight", "water-abyss", "kelp-forest", "vent-field", "finale-deep", "shipwreck", "twilight-arches", "twilight-seamount", "midnight-wall", "glow-cave", "sun-rays", "sand-floor", "open-water", "hadal-dark", "legend-palace"];
 
 const list = (dir, re) => (existsSync(dir) ? readdirSync(dir).filter((f) => re.test(f)) : []);
 
