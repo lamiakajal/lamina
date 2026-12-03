@@ -31,6 +31,9 @@ type Props = {
 
 // how far from the middle of a zone a roaming animal may be, so every scroll position has company
 const ROAM = ZONE_H / 2 - 3;
+
+// one flat, finely cut plane shared by every school: the tail bends along its length
+const PLANE = new THREE.PlaneGeometry(1, 1, 24, 1);
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 /**
@@ -40,10 +43,14 @@ const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
  */
 export function SpriteSchool(p: Props) {
   const ref = useRef<THREE.InstancedMesh>(null);
-  const texture = useLoader(THREE.TextureLoader, `/creatures/${p.file}.webp`);
+  const url = `/creatures/${p.file}.webp`;
+  const texture = useLoader(THREE.TextureLoader, url);
 
-  const { geometry, material, items, aspect } = useMemo(() => {
+  const { material, items, aspect } = useMemo(() => {
     texture.colorSpace = THREE.SRGBColorSpace;
+    // the pictures are drawn close to their real size, so skipping mipmaps saves a third of the memory
+    texture.generateMipmaps = false;
+    texture.minFilter = THREE.LinearFilter;
     const img = texture.image as { width: number; height: number };
     const aspect = img.width / img.height;
     const swimmer = p.flip !== false;
@@ -104,7 +111,7 @@ export function SpriteSchool(p: Props) {
           `,
         );
     };
-    return { geometry: new THREE.PlaneGeometry(1, 1, 24, 1), material, items, aspect };
+    return { material, items, aspect };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -151,13 +158,15 @@ export function SpriteSchool(p: Props) {
     mesh.instanceMatrix.needsUpdate = true;
   });
 
+  // a school can leave the scene when you scroll far away, so give its memory back
   useEffect(
     () => () => {
-      geometry.dispose();
       material.dispose();
+      texture.dispose();
+      useLoader.clear(THREE.TextureLoader, url);
     },
-    [geometry, material],
+    [material, texture, url],
   );
 
-  return <instancedMesh ref={ref} args={[geometry, material, items.length]} frustumCulled={false} />;
+  return <instancedMesh ref={ref} args={[PLANE, material, items.length]} frustumCulled={false} />;
 }

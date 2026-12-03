@@ -56,7 +56,7 @@ for (const file of list(join(src, "creatures"), /\.(png|jpe?g|webp|avif)$/i)) {
       if (!transparent) console.log(`WARN  ${file}: no transparent pixels. Remove the white background first.`);
     }
     await sharp(input)
-      .resize({ width: 1400, withoutEnlargement: true })
+      .resize({ width: 800, withoutEnlargement: true })
       .webp({ quality: 86, alphaQuality: 92 })
       .toFile(join(pub, "creatures", `${name}.webp`));
     console.log(`OK    ${file} -> public/creatures/${name}.webp`);

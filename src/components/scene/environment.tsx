@@ -65,10 +65,11 @@ export function Surface() {
 }
 
 /** Slanted shafts of light that fade out with depth. */
-export function Rays() {
+export function Rays({ count = 10 }: { count?: number }) {
+  const group = useRef<THREE.Group>(null);
   const rays = useMemo(() => {
     const r = mulberry32(7);
-    return Array.from({ length: 10 }, () => {
+    return Array.from({ length: count }, () => {
       const material = new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
@@ -104,10 +105,16 @@ export function Rays() {
         yaw: (r() - 0.5) * 0.5,
       };
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // once the sun is gone the shafts are invisible, so stop drawing them
+  useFrame(() => {
+    if (group.current) group.current.visible = sunU.value > 0.01;
+  });
+
   return (
-    <>
+    <group ref={group}>
       {rays.map((ray, i) => (
         <mesh
           key={i}
@@ -119,7 +126,7 @@ export function Rays() {
           <planeGeometry args={[1, 1]} />
         </mesh>
       ))}
-    </>
+    </group>
   );
 }
 
@@ -239,6 +246,7 @@ export function Rig() {
   const sun = useRef<THREE.DirectionalLight>(null);
   const sub = useRef<THREE.PointLight>(null);
   const water = useRef<HTMLElement | null>(null);
+  const lastColor = useRef("");
 
   useFrame((state, delta) => {
     const t = store.current;
@@ -250,7 +258,13 @@ export function Rig() {
 
     // the canvas is see-through, so the water colour lives on a plain element behind the videos
     if (!water.current) water.current = document.getElementById("water");
-    if (water.current) water.current.style.backgroundColor = `#${tmp.getHexString()}`;
+    if (water.current) {
+      const hex = tmp.getHexString();
+      if (hex !== lastColor.current) {
+        lastColor.current = hex;
+        water.current.style.backgroundColor = `#${hex}`;
+      }
+    }
     const fog = state.scene.fog;
     if (fog instanceof THREE.FogExp2) {
       fog.color.copy(tmp);

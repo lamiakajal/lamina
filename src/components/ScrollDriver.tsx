@@ -18,21 +18,35 @@ export default function ScrollDriver() {
     };
     media.addEventListener("change", onMedia);
 
-    const update = () => {
+    // where the zones block starts and ends on the page. Measured on load and resize only,
+    // so scrolling never forces the browser to recalculate the layout.
+    let start = 0;
+    let end = 1;
+    const measure = () => {
       const zones = document.getElementById("zones");
       if (!zones) return;
+      start = zones.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.5;
+      end = start + zones.offsetHeight;
+    };
+    const update = () => {
       const y = window.scrollY;
-      const half = window.innerHeight * 0.5;
-      const start = zones.getBoundingClientRect().top + y - half;
-      const end = start + zones.offsetHeight;
-      const p = Math.min(1, Math.max(0, (y - start) / (end - start)));
+      const p = Math.min(1, Math.max(0, (y - start) / Math.max(1, end - start)));
       store.target = p * ZONE_COUNT;
       store.after = Math.min(1, Math.max(0, (y - end) / (window.innerHeight * 0.9)));
     };
+    const remeasure = () => {
+      measure();
+      update();
+    };
 
-    update();
+    remeasure();
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", remeasure);
+    // the page can grow after fonts and images arrive
+    const zonesEl = document.getElementById("zones");
+    const watcher = zonesEl && typeof ResizeObserver !== "undefined" ? new ResizeObserver(remeasure) : null;
+    if (zonesEl) watcher?.observe(zonesEl);
+    window.addEventListener("load", remeasure);
 
     let raf = 0;
     let last = performance.now();
@@ -48,7 +62,9 @@ export default function ScrollDriver() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      window.removeEventListener("resize", remeasure);
+      window.removeEventListener("load", remeasure);
+      watcher?.disconnect();
       media.removeEventListener("change", onMedia);
     };
   }, []);

@@ -2,6 +2,15 @@
 
 All notable changes to this project are listed here.
 
+## Unreleased
+
+### Changed
+- Creature textures capped at 800 px and only mounted near the current zone.
+- Water video loops fade out once covered, so at most three play at once; hidden tabs pause them.
+- Scroll handler no longer measures layout on every event.
+- Glass panels drop the backdrop blur.
+- Audio uses a playback latency hint and lighter reverb on small devices.
+
 ## [Unreleased]
 
 ### Added

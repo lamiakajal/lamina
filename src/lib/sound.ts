@@ -1,4 +1,5 @@
 import { store } from "./store";
+import { isLowEnd } from "./device";
 
 /**
  * The ocean's sound, made live in the browser with the Web Audio API. Nothing is
@@ -120,7 +121,7 @@ function zoneNow(): number {
 
 function makeNoise(c: AudioContext): AudioBuffer {
   // pink-ish noise whose end fades into its start, so it loops without a tick
-  const len = Math.floor(c.sampleRate * 4);
+  const len = Math.floor(c.sampleRate * (isLowEnd() ? 2.5 : 4));
   const fade = Math.floor(c.sampleRate * 0.5);
   const raw = new Float32Array(len + fade);
   let b0 = 0, b1 = 0, b2 = 0;
@@ -144,7 +145,7 @@ function makeNoise(c: AudioContext): AudioBuffer {
 
 // a long, dark room made of decaying noise: it melts the notes into each other
 function makeReverb(c: AudioContext): AudioBuffer {
-  const seconds = 4.5;
+  const seconds = isLowEnd() ? 2.8 : 4.5;
   const len = Math.floor(c.sampleRate * seconds);
   const buf = c.createBuffer(2, len, c.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
@@ -163,7 +164,8 @@ function build() {
   if (ctx || typeof window === "undefined") return;
   const Ctor: AC | undefined = window.AudioContext ?? (window as unknown as { webkitAudioContext?: AC }).webkitAudioContext;
   if (!Ctor) return;
-  ctx = new Ctor();
+  // a bigger buffer trades a little delay for no crackle, fine for ambient music
+  ctx = new Ctor({ latencyHint: "playback" });
   ctx.onstatechange = publish;
   master = ctx.createGain();
   master.gain.value = 0;
@@ -262,7 +264,9 @@ function startAmbient() {
     droneOsc[1].frequency.setTargetAtTime(f * 1.004, now, 1.5);
     droneOsc[2].frequency.setTargetAtTime(f * 2, now, 1.5);
   };
-  window.setInterval(follow, 200);
+  window.setInterval(() => {
+    if (!document.hidden) follow();
+  }, 250);
   follow();
 
   // one wave: it builds for a few seconds, crests, and slides back

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { isLowEnd } from "@/lib/device";
 import { hasVideo } from "@/lib/media";
 import { store } from "@/lib/store";
 
@@ -30,22 +31,22 @@ const LAYERS: Layer[] = [
   { name: "sand-floor", blend: "normal", opacity: (t) => 0.92 * ramp(t, 0.6, 0.8) * (1 - ramp(t, 0.9, 1.05)) },
   { name: "shipwreck", blend: "normal", opacity: (t) => 0.95 * ramp(t, 0.85, 1.05) * (1 - ramp(t, 1.15, 1.3)) },
   { name: "reef", blend: "normal", opacity: (t) => 0.9 * ramp(t, 1.0, 1.2) * (1 - ramp(t, 1.35, 1.6)) },
-  // slow light shafts through the upper water
+  // slow light shafts through the upper water (skipped on phones: a blended full-screen video is costly)
   { name: "sunbeams", blend: "screen", opacity: (t) => 0.55 * ramp(t, 0.2, 0.8) * (1 - ramp(t, 1.2, 2.2)) },
   // twilight: blue water, open water with light far above, a rock arch, then a dark seamount slope
-  { name: "water-twilight", blend: "normal", opacity: (t) => ramp(t, 0.9, 1.4) },
+  { name: "water-twilight", blend: "normal", opacity: (t) => ramp(t, 0.9, 1.4) * (1 - ramp(t, 2.5, 2.6)) },
   { name: "open-water", blend: "normal", opacity: (t) => 0.8 * ramp(t, 1.35, 1.6) * (1 - ramp(t, 2.0, 2.3)) },
   { name: "twilight-arches", blend: "normal", opacity: (t) => 0.92 * ramp(t, 1.1, 1.45) * (1 - ramp(t, 1.65, 1.95)) },
   { name: "twilight-seamount", blend: "normal", opacity: (t) => 0.92 * ramp(t, 1.65, 1.95) * (1 - ramp(t, 2.15, 2.5)) },
   // midnight: near-black water with a rock wall and a few blue sparks
-  { name: "water-midnight", blend: "normal", opacity: (t) => ramp(t, 1.9, 2.5) },
+  { name: "water-midnight", blend: "normal", opacity: (t) => ramp(t, 1.9, 2.5) * (1 - ramp(t, 3.8, 3.9)) },
   { name: "midnight-wall", blend: "normal", opacity: (t) => 0.92 * ramp(t, 2.3, 2.7) * (1 - ramp(t, 3.0, 3.3)) },
   // the abyss: dark water, a glowing cave, then volcanic vents
-  { name: "water-abyss", blend: "normal", opacity: (t) => ramp(t, 3.1, 3.8) },
+  { name: "water-abyss", blend: "normal", opacity: (t) => ramp(t, 3.1, 3.8) * (1 - ramp(t, 4.6, 4.7)) },
   { name: "glow-cave", blend: "normal", opacity: (t) => 0.92 * ramp(t, 3.1, 3.45) * (1 - ramp(t, 3.6, 3.9)) },
   { name: "vent-field", blend: "normal", opacity: (t) => 0.9 * ramp(t, 3.7, 4.0) * (1 - ramp(t, 4.15, 4.55)) },
   // the trench: almost black water with a few drifting specks
-  { name: "hadal-dark", blend: "normal", opacity: (t) => 0.95 * ramp(t, 4.2, 4.6) },
+  { name: "hadal-dark", blend: "normal", opacity: (t, after) => 0.95 * ramp(t, 4.2, 4.6) * (1 - after) },
   // optional: a sunken palace for the legends, shown at the bottom of the trench. Only used if the file exists.
   { name: "legend-palace", blend: "normal", opacity: (t) => 0.85 * ramp(t, 4.6, 4.95) },
   // below the dive (field guide to the end of the page): the same black water, a little denser
@@ -70,16 +71,38 @@ export default function VideoLayers() {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const playing: boolean[] = [];
 
+    const low = isLowEnd();
+    const last: number[] = [];
     let raf = 0;
+    let lastT = -1;
+    let lastAfter = -1;
+    let wasHidden = false;
     const loop = () => {
       const t = store.current;
+      const hidden = document.hidden;
+      // nothing to do while the page is not moving
+      if (t === lastT && store.after === lastAfter && hidden === wasHidden) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      lastT = t;
+      lastAfter = store.after;
+      wasHidden = hidden;
       LAYERS.forEach((layer, i) => {
         const v = refs.current[i];
         if (!v) return;
-        const o = layer.opacity(t, store.after);
-        v.style.opacity = String(o);
-        // play only what can be seen
-        const want = o > 0.01 && !media.matches;
+        const skip = low && layer.blend === "screen";
+        const o = skip ? 0 : layer.opacity(t, store.after);
+        const shown = o > 0.01;
+        // write to the page only when the value really changed
+        const rounded = Math.round(o * 500) / 500;
+        if (rounded !== last[i]) {
+          last[i] = rounded;
+          v.style.opacity = String(rounded);
+          v.style.visibility = shown ? "visible" : "hidden";
+        }
+        // play only what can be seen, and nothing at all in a hidden tab
+        const want = shown && !hidden && !media.matches;
         if (want !== playing[i]) {
           playing[i] = want;
           if (want) v.play().catch(() => {});
@@ -114,7 +137,7 @@ export default function VideoLayers() {
 
   if (!allowed) return null;
 
-  const base = "pointer-events-none fixed inset-0 z-[1] h-full w-full object-cover opacity-0";
+  const base = "pointer-events-none invisible fixed inset-0 z-[1] h-full w-full object-cover opacity-0";
 
   return (
     <>

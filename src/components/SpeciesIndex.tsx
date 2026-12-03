@@ -41,7 +41,7 @@ export default function SpeciesIndex() {
                           <img
                             src={`/creatures/${s.file}.webp`}
                             alt={s.name}
-                            loading="lazy"
+                            loading="lazy" decoding="async"
                             className="h-full w-full object-contain p-4"
                           />
                         ) : (
@@ -73,7 +73,7 @@ export default function SpeciesIndex() {
                     <figure className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl">
                       {s.file && hasCreature(s.file) ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={`/creatures/${s.file}.webp`} alt={s.name} loading="lazy" className="h-full w-full object-contain p-4" />
+                        <img src={`/creatures/${s.file}.webp`} alt={s.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-4" />
                       ) : (
                         <LaminaMark size={44} className="text-pearl/20" />
                       )}
