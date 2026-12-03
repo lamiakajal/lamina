@@ -5,6 +5,8 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Changed
+- Music is now five MP3 loops played through `<audio>` instead of a live synth, so it keeps playing on phones and desktops.
+- Mermaid, merfolk, siren and sea dragon appear in every zone, several of each.
 - Creature textures capped at 800 px and only mounted near the current zone.
 - Water video loops fade out once covered, so at most three play at once; hidden tabs pause them.
 - Scroll handler no longer measures layout on every event.

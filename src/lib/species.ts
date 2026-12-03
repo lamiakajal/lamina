@@ -114,9 +114,18 @@ export const SPECIES: Species[] = [
   { file: "glass-octopus", mode: "alpha", zone: 1, count: 1, length: 2.2, speed: 0.03, rx: 8, rz: 4, cz: -5, spreadY: 4, spreadA: 2.5, dir: -1, pulse: 0.05 },
   // midnight: a sixgill shark
   { file: "sixgill-shark", mode: "alpha", zone: 2, count: 1, length: 4.2, speed: 0.04, rx: 12, rz: 6, cz: -8, spreadY: 5, spreadA: 2.4 },
-  // legends: one of each, drifting slowly (not real animals)
-  { file: "legend-merfolk", mode: "alpha", zone: 1, count: 1, length: 3.2, speed: 0.03, rx: 10, rz: 5, cz: -7, spreadY: 5, spreadA: 2.4, dir: -1 },
-  { file: "legend-mermaid", mode: "alpha", zone: 2, count: 1, length: 3.6, speed: 0.035, rx: 11, rz: 5, cz: -7, spreadY: 5, spreadA: 2.4 },
-  { file: "legend-siren", mode: "alpha", zone: 3, count: 1, length: 3.6, speed: 0.035, rx: 11, rz: 5, cz: -7, spreadY: 5, spreadA: 2.4, dir: -1 },
-  { file: "legend-sea-dragon", mode: "alpha", zone: 4, count: 1, length: 4.2, speed: 0.03, rx: 12, rz: 6, cz: -8, spreadY: 5, spreadA: 2.4 },
+  // legends (not real animals): a few of each, drifting slowly through every zone
+  { file: "legend-mermaid", mode: "alpha", zone: 0, count: 1, length: 3.6, speed: 0.03, rx: 11, rz: 5, cz: -7, spreadY: 6, spreadA: 2.4, seed: 401, dir: -1 },
+  { file: "legend-merfolk", mode: "alpha", zone: 0, count: 1, length: 3.4, speed: 0.032, rx: 12, rz: 5, cz: -8, spreadY: 6, spreadA: 2.4, seed: 402 },
+  { file: "legend-merfolk", mode: "alpha", zone: 1, count: 1, length: 3.4, speed: 0.034, rx: 10, rz: 5, cz: -6, spreadY: 6, spreadA: 2.4, seed: 403, dir: -1 },
+  { file: "legend-mermaid", mode: "alpha", zone: 1, count: 1, length: 3.6, speed: 0.028, rx: 11, rz: 5, cz: -7, spreadY: 6, spreadA: 2.4, seed: 404 },
+  { file: "legend-siren", mode: "alpha", zone: 1, count: 1, length: 3.6, speed: 0.03, rx: 12, rz: 5, cz: -8, spreadY: 6, spreadA: 2.4, seed: 405, dir: -1 },
+  { file: "legend-mermaid", mode: "alpha", zone: 2, count: 1, length: 3.8, speed: 0.032, rx: 10, rz: 5, cz: -6, spreadY: 6, spreadA: 2.4, seed: 406 },
+  { file: "legend-siren", mode: "alpha", zone: 2, count: 1, length: 3.8, speed: 0.034, rx: 11, rz: 5, cz: -7, spreadY: 6, spreadA: 2.4, seed: 407, dir: -1 },
+  { file: "legend-sea-dragon", mode: "alpha", zone: 2, count: 1, length: 4.2, speed: 0.028, rx: 12, rz: 5, cz: -8, spreadY: 6, spreadA: 2.4, seed: 408 },
+  { file: "legend-siren", mode: "alpha", zone: 3, count: 1, length: 3.8, speed: 0.03, rx: 10, rz: 5, cz: -6, spreadY: 6, spreadA: 2.4, seed: 409, dir: -1 },
+  { file: "legend-sea-dragon", mode: "alpha", zone: 3, count: 1, length: 4.4, speed: 0.032, rx: 11, rz: 5, cz: -7, spreadY: 6, spreadA: 2.4, seed: 410 },
+  { file: "legend-merfolk", mode: "alpha", zone: 3, count: 1, length: 3.6, speed: 0.034, rx: 12, rz: 5, cz: -8, spreadY: 6, spreadA: 2.4, seed: 411, dir: -1 },
+  { file: "legend-sea-dragon", mode: "alpha", zone: 4, count: 1, length: 4.6, speed: 0.028, rx: 10, rz: 5, cz: -6, spreadY: 6, spreadA: 2.4, seed: 412 },
+  { file: "legend-siren", mode: "alpha", zone: 4, count: 1, length: 4, speed: 0.03, rx: 11, rz: 5, cz: -7, spreadY: 6, spreadA: 2.4, seed: 413, dir: -1 },
 ];

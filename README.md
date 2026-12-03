@@ -54,7 +54,7 @@ Scroll and the camera sinks. The light fades, the water calms, the pressure clim
 - **A field guide of 85 animals.** Every species has a Latin name and a short note, grouped by the layer it lives in: great white and thresher sharks, orcas, glass octopus, snailfish, glass sponges, hadal sea lilies. A separate Legends section holds four characters from myth (merfolk, a mermaid, a siren and a sea dragon), clearly marked as not real.
 - **Feed the fish.** Fish follow the cursor or your finger. A click drops glowing pellets and nearby fish race to eat them. A counter keeps score.
 - **Layered video water.** Eighteen looping clips are cross-faded by depth behind the 3D animals: kelp, a wreck, a reef, rock arches, a glowing cave, volcanic vents and black trench water.
-- **Procedural sound.** Ambient sound is generated in the browser with the Web Audio API: surface waves, then a calm melody and pad for each zone, plus small sounds for clicks and bubbles. It starts after the first interaction and can be muted.
+- **Ocean music.** Five calm MP3 loops (one per zone, in `public/audio`) fade into each other as you descend, with small live sounds for clicks and bubbles. It starts after the first interaction and can be muted. The loops are rendered by `scripts/render-music.py`.
 - **Live depth HUD.** Depth in metres, pressure in atmospheres and the current zone, written straight to the DOM so scrolling never triggers a React re-render.
 - **Custom dive rail.** A slim scroll rail with a bead that tracks depth, a back-to-top button and an auto-dive button that glides to the bottom.
 - **Preloader.** A water-rise animation that runs on the compositor, so it stays smooth while the page loads.
@@ -86,7 +86,7 @@ Scroll and the camera sinks. The light fades, the water calms, the pressure clim
 | Framework | Next.js (App Router), React, TypeScript |
 | Styling | Tailwind CSS v4, design tokens in `globals.css` |
 | 3D | three.js, React Three Fiber, custom GLSL injected with `onBeforeCompile` |
-| Audio | Web Audio API, no audio files |
+| Audio | MP3 loops in `<audio>`, Web Audio for small effects |
 | Data | MongoDB with Mongoose (optional) |
 | Type | Instrument Serif, Manrope, IBM Plex Mono through `next/font` |
 | Media | sharp for images, short H.264 loops for water |
