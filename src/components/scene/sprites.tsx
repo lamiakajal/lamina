@@ -5,7 +5,7 @@ import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { registerFinder } from "@/lib/pick";
 import { mulberry32 } from "@/lib/rand";
-import { store } from "@/lib/store";
+import { pointer, store } from "@/lib/store";
 import { ZONE_H, zoneY } from "./config";
 import { glowU, sstep, sunU, timeU } from "./fx";
 
@@ -35,6 +35,9 @@ const ROAM = ZONE_H / 2 - 3;
 
 // one flat, finely cut plane shared by every school: the tail bends along its length
 const PLANE = new THREE.PlaneGeometry(1, 1, 24, 1);
+// how close the cursor has to be, and how far a fish slides away, in world units
+const SHY_RADIUS = 3.4;
+const SHY_PUSH = 2.6;
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 /**
@@ -143,7 +146,12 @@ export function SpriteSchool(p: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, spots, camera]);
 
-  useFrame(() => {
+  // small fish are shy: they slide out of the way of the cursor or a finger
+  const shy = !p.pulse && p.flip !== false && !p.file.startsWith("legend") && (p.length ?? 99) < 3.6;
+  const away = useMemo(() => new Float32Array(items.length * 2), [items.length]);
+  const ray = useMemo(() => new THREE.Vector3(), []);
+
+  useFrame((_, delta) => {
     const mesh = ref.current;
     if (!mesh) return;
     const t = timeU.value;
@@ -161,6 +169,11 @@ export function SpriteSchool(p: Props) {
       material.color.setScalar(0.35 + 0.65 * Math.max(glowU.value, 0.4));
     }
 
+    // the cursor as a point in the world, at the depth of each fish
+    const nearby = shy && pointer.seen && performance.now() - pointer.last < 2500 && !store.reduced;
+    if (nearby) ray.set(pointer.x, pointer.y, 0.5).unproject(camera).sub(camera.position).normalize();
+    const settle = 1 - Math.exp(-Math.min(delta, 0.1) * 4);
+
     for (let i = 0; i < items.length; i++) {
       const f = items[i];
       const squash = p.pulse ? 1 + p.pulse * Math.sin(t * 1.6 + f.bob) : 1;
@@ -175,13 +188,34 @@ export function SpriteSchool(p: Props) {
       const vy = 0.9 * 0.45 * Math.cos(t * 0.45 + f.bob) + 0.3 * 0.8 * Math.cos(t * 0.8 + f.bob * 2);
       const lean = swimmer ? clamp(vy * 0.2, -0.2, 0.2) * dir : 0;
 
-      o.position.set((p.cx ?? 0) + x, y, f.z);
+      let px = (p.cx ?? 0) + x;
+      let py = y;
+      if (shy) {
+        let tx = 0;
+        let ty = 0;
+        if (nearby) {
+          const k = (f.z - camera.position.z) / ray.z;
+          const dx = px - (camera.position.x + ray.x * k);
+          const dy = py - (camera.position.y + ray.y * k);
+          const d = Math.hypot(dx, dy) || 0.001;
+          if (d < SHY_RADIUS) {
+            const push = (1 - d / SHY_RADIUS) ** 2 * SHY_PUSH;
+            tx = (dx / d) * push;
+            ty = (dy / d) * push;
+          }
+        }
+        away[i * 2] += (tx - away[i * 2]) * settle;
+        away[i * 2 + 1] += (ty - away[i * 2 + 1]) * settle;
+        px += away[i * 2];
+        py += away[i * 2 + 1];
+      }
+      o.position.set(px, py, f.z);
       o.rotation.set(0, 0, lean + Math.sin(t * 0.7 + f.bob) * 0.03);
       o.scale.set(h * aspect * (swimmer ? dir : 1) * (2 - squash), h * squash, 1);
       o.updateMatrix();
       mesh.setMatrixAt(i, o.matrix);
       spots[i * 5] = o.position.x;
-      spots[i * 5 + 1] = y;
+      spots[i * 5 + 1] = o.position.y;
       spots[i * 5 + 2] = f.z;
       spots[i * 5 + 3] = o.scale.x;
       spots[i * 5 + 4] = o.scale.y;
