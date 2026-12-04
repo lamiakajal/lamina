@@ -1,20 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT, type Key } from "@/lib/i18n";
 import { DEPTH_STOPS, store } from "@/lib/store";
 
 // Real landmarks on the way down. Each one shows briefly as you pass its depth.
-const MILESTONES = [
-  { depth: 40, text: "Recreational scuba divers stop at about this depth" },
-  { depth: 214, text: "The deepest breath-hold dive ever recorded, on a single breath" },
-  { depth: 332, text: "The deepest scuba dive on record, by Ahmed Gabr" },
-  { depth: 1000, text: "Below here the sun's light is gone for good" },
-  { depth: 2990, text: "Cuvier's beaked whales have been tracked down to here" },
-  { depth: 3800, text: "The wreck of the Titanic lies on the seabed at about this depth" },
-  { depth: 6000, text: "The hadal zone begins, named after Hades" },
-  { depth: 8336, text: "The deepest a fish has ever been filmed, a snailfish" },
-  { depth: 10935, text: "Challenger Deep, the lowest known point in the ocean" },
-] as const;
+const MILESTONES = [40, 214, 332, 1000, 2990, 3800, 6000, 8336, 10935] as const;
 
 const fmt = new Intl.NumberFormat("en-US");
 
@@ -26,11 +17,12 @@ function positionOf(depth: number): number {
   return DEPTH_STOPS.length - 1;
 }
 
-const SPOTS = MILESTONES.map((m) => positionOf(m.depth));
+const SPOTS = MILESTONES.map((m) => positionOf(m));
 const WINDOW = 0.07; // how far, in zone units, a caption stays on screen
 
 /** A quiet caption near the bottom of the screen that names what lives at the depth you are passing. */
 export default function Milestones() {
+  const { t } = useT();
   const [active, setActive] = useState(-1);
 
   useEffect(() => {
@@ -60,7 +52,7 @@ export default function Milestones() {
   useEffect(() => {
     if (active >= 0) setShown(active);
   }, [active]);
-  const m = MILESTONES[shown];
+  const depth = MILESTONES[shown];
 
   return (
     <div
@@ -72,8 +64,8 @@ export default function Milestones() {
           active >= 0 ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
         }`}
       >
-        <span className="block font-display text-2xl leading-none tabular-nums sm:text-3xl">{fmt.format(m.depth)} m</span>
-        <span className="mt-1.5 block font-mono text-[0.68rem] leading-snug tracking-wide sm:text-xs">{m.text}</span>
+        <span className="block font-display text-2xl leading-none tabular-nums sm:text-3xl">{fmt.format(depth)} m</span>
+        <span className="mt-1.5 block font-mono text-[0.68rem] leading-snug tracking-wide sm:text-xs">{t(`ms.${depth}` as Key)}</span>
       </p>
     </div>
   );

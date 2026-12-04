@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT, zoneKey } from "@/lib/i18n";
 import { getSeen } from "@/lib/seen";
 import { DEPTH_STOPS, depthAt, store, zoneIndexAt } from "@/lib/store";
 import { ZONES } from "@/lib/zones";
@@ -18,7 +19,7 @@ function fontOf(className: string): string {
 }
 
 /** Draws a picture of how far this visitor got and returns it as a PNG. */
-async function drawCard(): Promise<Blob | null> {
+async function drawCard(words: { tag: string; down: string; zone: string; met: string }, rtl: boolean): Promise<Blob | null> {
   await document.fonts.ready;
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -28,10 +29,10 @@ async function drawCard(): Promise<Blob | null> {
 
   const reached = Math.max(store.deepest, store.current);
   const depth = Math.round(depthAt(reached));
-  const zone = ZONES[zoneIndexAt(reached)];
   const seen = new Set(getSeen());
   const met = ZONES.reduce((n, z) => n + z.species.filter((s) => seen.has(s.name)).length, 0);
   const total = ZONES.reduce((n, z) => n + z.species.length, 0);
+  c.direction = rtl ? "rtl" : "ltr";
   const display = fontOf("font-display");
   const mono = fontOf("font-mono");
 
@@ -80,18 +81,18 @@ async function drawCard(): Promise<Blob | null> {
   c.textBaseline = "alphabetic";
   c.fillStyle = "#6fe3d4";
   c.font = `26px ${mono}`;
-  c.fillText("LAMINA · AN OCEAN DESCENT", x, 250);
+  c.fillText(words.tag, x, 250);
   c.fillStyle = "#ffffff";
   c.font = `190px ${display}`;
   c.fillText(depth.toLocaleString("en-US"), x, 620);
   c.font = `64px ${display}`;
-  c.fillText("metres down", x, 700);
+  c.fillText(words.down, x, 700);
   c.fillStyle = "rgba(255,255,255,0.85)";
   c.font = `38px ${display}`;
-  c.fillText(zone.name, x, 800);
+  c.fillText(words.zone, x, 800);
   c.font = `26px ${mono}`;
   c.fillStyle = "rgba(255,255,255,0.7)";
-  c.fillText(`Met ${met} of ${total} animals`, x, 860);
+  c.fillText(words.met.replace("{met}", String(met)).replace("{total}", String(total)), x, 860);
 
   c.fillStyle = "rgba(255,255,255,0.55)";
   c.font = `24px ${mono}`;
@@ -102,6 +103,7 @@ async function drawCard(): Promise<Blob | null> {
 
 /** Makes a picture of the dive so far and shares it, or saves it where sharing is not available. */
 export default function ShareDive() {
+  const { t, lang } = useT();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -109,13 +111,22 @@ export default function ShareDive() {
     setBusy(true);
     setNote("");
     try {
-      const blob = await drawCard();
+      const reached = Math.max(store.deepest, store.current);
+      const blob = await drawCard(
+        {
+          tag: t("share.card.tag"),
+          down: t("share.card.down"),
+          zone: t(zoneKey(ZONES[zoneIndexAt(reached)].id)),
+          met: t("share.card.met", { met: "{met}", total: "{total}" }),
+        },
+        lang === "ar" || lang === "ur",
+      );
       if (!blob) throw new Error("no canvas");
       const file = new File([blob], "my-lamina-dive.png", { type: "image/png" });
-      const text = "I dove through the ocean's layers on Lamina.";
+      const text = t("share.message");
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text, url: window.location.origin });
-        setNote("Shared.");
+        setNote(t("share.shared"));
       } else {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -123,11 +134,11 @@ export default function ShareDive() {
         a.download = file.name;
         a.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-        setNote("Saved to your downloads.");
+        setNote(t("share.saved"));
       }
     } catch (err) {
       // closing the share sheet is not an error
-      if (!(err instanceof DOMException && err.name === "AbortError")) setNote("Could not make the picture. Try again.");
+      if (!(err instanceof DOMException && err.name === "AbortError")) setNote(t("share.fail"));
     } finally {
       setBusy(false);
     }
@@ -135,8 +146,8 @@ export default function ShareDive() {
 
   return (
     <div className="mt-10 border-t border-pearl/20 pt-8">
-      <p className="eyebrow text-brass">Your dive</p>
-      <p className="mt-3 max-w-xl text-pearl/90">Turn how deep you went into a picture you can share.</p>
+      <p className="eyebrow text-brass">{t("share.eyebrow")}</p>
+      <p className="mt-3 max-w-xl text-pearl/90">{t("share.text")}</p>
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <button
           type="button"
@@ -144,7 +155,7 @@ export default function ShareDive() {
           disabled={busy}
           className="rounded-full border border-white/60 px-6 py-3 font-mono text-xs uppercase tracking-[0.18em] text-pearl transition hover:bg-white/15 disabled:opacity-50"
         >
-          {busy ? "Making it" : "Share my dive"}
+          {busy ? t("share.making") : t("share.button")}
         </button>
         <p className="font-mono text-xs text-pearl/80" role="status">
           {note}

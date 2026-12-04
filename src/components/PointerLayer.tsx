@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useT } from "@/lib/i18n";
 import { dropFood, pointer } from "@/lib/store";
 import { drop } from "@/lib/sound";
 
@@ -11,6 +12,10 @@ const INTERACTIVE = "a, button, input, textarea, select, label, summary, [role='
  * the soft halo, the click ripple and the small hint / fed counter.
  */
 export default function PointerLayer() {
+  const { t } = useT();
+  // the loop below runs for the whole visit, so it reads the current wording from here
+  const say = useRef(t);
+  say.current = t;
   const halo = useRef<HTMLDivElement>(null);
   const dot = useRef<HTMLDivElement>(null);
   const note = useRef<HTMLDivElement>(null);
@@ -85,10 +90,10 @@ export default function PointerLayer() {
         const showHint = pointer.fed === 0 && now - born > 3000 && now - born < 22000;
         note.current.style.opacity = showCount || showHint ? "1" : "0";
         const text = showCount
-          ? `Fish fed · ${pointer.fed}`
+          ? say.current("pointer.fed", { n: pointer.fed })
           : pointer.touch
-            ? "Tap the water to drop food for the fish"
-            : "Click the water to drop food for the fish";
+            ? say.current("pointer.tap")
+            : say.current("pointer.click");
         if (note.current.textContent !== text) note.current.textContent = text;
       }
       raf = requestAnimationFrame(loop);

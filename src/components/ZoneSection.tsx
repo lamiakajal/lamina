@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/lib/i18n";
 import type { Zone } from "@/lib/zones";
 import Reveal from "./Reveal";
 import WaveDivider from "./WaveDivider";
@@ -7,6 +10,7 @@ const fmt = new Intl.NumberFormat("en-US");
 type Props = { zone: Zone; index: number };
 
 export default function ZoneSection({ zone, index }: Props) {
+  const { t } = useT();
   const right = index % 2 === 1;
   const n = String(index + 1).padStart(2, "0");
 
@@ -26,7 +30,7 @@ export default function ZoneSection({ zone, index }: Props) {
         </span>
 
         <p className="eyebrow relative text-brass">
-          Zone {n} · {zone.technical}
+          {t("zone.label", { n })} · {zone.technical}
         </p>
         <h2
           id={`zone-${index}-title`}
@@ -46,9 +50,9 @@ export default function ZoneSection({ zone, index }: Props) {
 
         <dl className="mt-8 grid grid-cols-1 gap-5 border-t border-pearl/20 pt-6 text-sm sm:grid-cols-3">
           {[
-            ["Light", zone.light],
-            ["Pressure", zone.pressure],
-            ["Temperature", zone.temperature],
+            [t("zone.light"), zone.light],
+            [t("zone.pressure"), zone.pressure],
+            [t("zone.temperature"), zone.temperature],
           ].map(([k, v]) => (
             <div key={k}>
               <dt className="eyebrow text-[0.62rem] text-pearl/78">{k}</dt>

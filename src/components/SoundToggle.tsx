@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { useT } from "@/lib/i18n";
 import { getServerSnapshot, getSnapshot, initSound, setEnabled, subscribe, unlock } from "@/lib/sound";
 
 /** Speaker button. Sound is on by default; this mutes it and remembers the choice. */
 export default function SoundToggle({ className = "", hint = true }: { className?: string; hint?: boolean }) {
+  const { t } = useT();
   const { enabled, running } = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   useEffect(() => {
@@ -20,12 +22,12 @@ export default function SoundToggle({ className = "", hint = true }: { className
           aria-hidden
           className="glow-text pointer-events-none absolute right-full top-1/2 mr-3 hidden -translate-y-1/2 whitespace-nowrap rounded-full border border-white/50 bg-white/10 px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.18em] backdrop-blur-sm sm:block"
         >
-          Tap to hear the ocean
+          {t("sound.hint")}
         </span>
       )}
       <button
         type="button"
-        aria-label={enabled ? "Mute the ocean sound" : "Turn the ocean sound on"}
+        aria-label={enabled ? t("sound.mute") : t("sound.unmute")}
         aria-pressed={enabled}
         onClick={() => {
           if (waiting) unlock();

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT, zoneKey } from "@/lib/i18n";
 import { wavePath } from "@/lib/wave";
 import { rise, whoosh } from "@/lib/sound";
 import { LaminaMark } from "./LaminaLogo";
@@ -20,11 +21,11 @@ const crestBack = `${wavePath(W, 20, 10, 190)} L${W} ${H} L0 ${H} Z`;
 
 // which layer of the ocean the counter has reached
 const LAYERS: [number, string][] = [
-  [0, "Sunlight zone"],
-  [200, "Twilight zone"],
-  [1000, "Midnight zone"],
-  [4000, "The abyss"],
-  [6000, "Hadal trench"],
+  [0, "sunlight"],
+  [200, "twilight"],
+  [1000, "midnight"],
+  [4000, "abyss"],
+  [6000, "hadal"],
 ];
 
 // fixed numbers, so the server and the browser draw the same bubbles
@@ -49,6 +50,10 @@ const frames = (fn: (p: number) => number, from: number, to: number, n = 48): Ke
  * filled the screen it closes to a single line at the middle, opening up the site.
  */
 export default function Preloader() {
+  const { t } = useT();
+  // the counter loop reads the wording from here so a language change shows at once
+  const say = useRef(t);
+  say.current = t;
   const rootRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -105,7 +110,7 @@ export default function Preloader() {
       if (depthRef.current) depthRef.current.textContent = fmt.format(depth);
       if (barRef.current) barRef.current.style.transform = `scaleX(${shown / 100})`;
       if (layerRef.current) {
-        const name = [...LAYERS].reverse().find(([from]) => depth >= from)![1];
+        const name = say.current(zoneKey([...LAYERS].reverse().find(([from]) => depth >= from)![1]));
         if (layerRef.current.textContent !== name) layerRef.current.textContent = name;
       }
 
@@ -162,7 +167,7 @@ export default function Preloader() {
     <div
       ref={rootRef}
       role="status"
-      aria-label="Loading Lamina"
+      aria-label={t("load.aria")}
       className="preloader fixed inset-0 z-[100] overflow-hidden bg-ink [clip-path:inset(0%_0_0%_0)]"
     >
       {/* rising water */}
@@ -211,12 +216,12 @@ export default function Preloader() {
             <span ref={depthRef}>0</span>
             <span className="ml-2 text-3xl text-pearl sm:text-4xl">m</span>
           </p>
-          <p ref={layerRef} className="eyebrow text-shadow mt-5 text-[0.72rem] text-white">Sunlight zone</p>
+          <p ref={layerRef} className="eyebrow text-shadow mt-5 text-[0.72rem] text-white">{t("zn.sunlight")}</p>
           <div className="mx-auto mt-6 h-[2px] w-48 overflow-hidden rounded-full bg-white/30 sm:w-64">
             <div ref={barRef} className="h-full origin-left scale-x-0 bg-gradient-to-r from-aqua to-white shadow-[0_0_10px_rgba(111,227,212,0.9)]" />
           </div>
         </div>
-        <p className="eyebrow text-shadow absolute bottom-8 text-[0.62rem] text-white">Lamina · an ocean descent</p>
+        <p className="eyebrow text-shadow absolute bottom-8 text-[0.62rem] text-white">{t("load.tag")}</p>
         <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
           <SoundToggle
             hint={false}

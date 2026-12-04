@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT, zoneKey } from "@/lib/i18n";
 import LaminaLogo from "./LaminaLogo";
+import LanguageSwitcher from "./LanguageSwitcher";
 import { depthAt, pressureAt, store, zoneIndexAt } from "@/lib/store";
 import { wavePath } from "@/lib/wave";
 import { ZONES } from "@/lib/zones";
@@ -10,6 +12,7 @@ const fmt = new Intl.NumberFormat("en-US");
 
 /** Fixed overlay: brand, live depth and pressure, current zone. */
 export default function Hud() {
+  const { t } = useT();
   const depthRef = useRef<HTMLSpanElement>(null);
   const pressureRef = useRef<HTMLSpanElement>(null);
   const waveRef = useRef<HTMLDivElement>(null);
@@ -39,25 +42,28 @@ export default function Hud() {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))] glow-text sm:p-6">
-      <a
-        href="#top"
-        onClick={(e) => {
-          e.preventDefault();
-          window.scrollTo({ top: 0, behavior: store.reduced ? "auto" : "smooth" });
-        }}
-        className="pointer-events-auto px-1 py-1 transition hover:scale-105"
-        aria-label="Lamina, back to the top"
-      >
-        <LaminaLogo size={26} className="glow-text sm:[&_svg]:h-[30px] sm:[&_svg]:w-[30px]" />
-      </a>
+      <div className="flex items-center gap-3">
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: store.reduced ? "auto" : "smooth" });
+          }}
+          className="pointer-events-auto px-1 py-1 transition hover:scale-105"
+          aria-label={t("hud.home")}
+        >
+          <LaminaLogo size={26} className="glow-text sm:[&_svg]:h-[30px] sm:[&_svg]:w-[30px]" />
+        </a>
+        <LanguageSwitcher />
+      </div>
 
-      <div className="text-right" aria-live="off">
-        <p className="eyebrow text-white">Depth</p>
+      <div className="text-end" aria-live="off">
+        <p className="eyebrow text-white">{t("hud.depth")}</p>
         <p className="font-display text-4xl leading-none tabular-nums sm:text-5xl">
           <span ref={depthRef}>0</span>
-          <span className="ml-1 text-base text-white">m</span>
+          <span className="ms-1 text-base text-white">m</span>
         </p>
-        <div ref={waveRef} aria-hidden className="mt-2 ml-auto h-3 w-28 origin-center overflow-hidden text-aqua">
+        <div ref={waveRef} aria-hidden className="mt-2 ms-auto h-3 w-28 origin-center overflow-hidden text-aqua">
           <svg
             className="wave-drift h-full w-[200%]"
             viewBox="0 0 400 12"
@@ -68,20 +74,20 @@ export default function Hud() {
           </svg>
         </div>
         <p className="mt-1.5 font-mono text-[0.7rem] tracking-wide text-white">
-          <span ref={pressureRef}>1</span> atm · {ZONES[zone].name}
+          <span ref={pressureRef}>1</span> {t("hud.atm")} · {t(zoneKey(ZONES[zone].id))}
         </p>
       </div>
 
       {/* zone navigation, hidden on small screens */}
       <nav
-        aria-label="Ocean zones"
+        aria-label={t("hud.zones")}
         className="pointer-events-auto fixed left-4 top-1/2 hidden -translate-y-1/2 flex-col gap-4 sm:flex sm:left-6"
       >
         {ZONES.map((z, i) => (
           <button
             key={z.id}
             type="button"
-            aria-label={`Go to ${z.name}`}
+            aria-label={t("hud.goto", { name: t(zoneKey(z.id)) })}
             aria-current={i === zone ? "true" : undefined}
             onClick={() =>
               document

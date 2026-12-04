@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useT, zoneKey } from "@/lib/i18n";
 import { markSeen } from "@/lib/seen";
 import { findAt, getPicked, getServerPicked, setPicked, subscribePick } from "@/lib/pick";
 import { LEGENDS, ZONES, type Species } from "@/lib/zones";
@@ -8,18 +9,19 @@ import { LEGENDS, ZONES, type Species } from "@/lib/zones";
 const INTERACTIVE = "a, button, input, textarea, select, label, summary, [role='button']";
 const SHOW_MS = 6500;
 
-type Info = Species & { where: string; legend: boolean };
+type Info = Species & { zoneId: string; legend: boolean };
 
 /** Tap an animal in the water and a small card names it. */
 export default function CreatureCard() {
+  const { t } = useT();
   const picked = useSyncExternalStore(subscribePick, getPicked, getServerPicked);
 
   const byFile = useMemo(() => {
     const map = new Map<string, Info>();
     for (const z of ZONES) {
-      for (const s of z.species) if (s.file && !map.has(s.file)) map.set(s.file, { ...s, where: z.name, legend: false });
+      for (const s of z.species) if (s.file && !map.has(s.file)) map.set(s.file, { ...s, zoneId: z.id, legend: false });
     }
-    for (const s of LEGENDS) if (s.file) map.set(s.file, { ...s, where: "Legend", legend: true });
+    for (const s of LEGENDS) if (s.file) map.set(s.file, { ...s, zoneId: "", legend: true });
     return map;
   }, []);
 
@@ -72,7 +74,7 @@ export default function CreatureCard() {
       className="creature-card glass pointer-events-none fixed z-[25] p-4 text-left"
       style={{ left, top, width: cardW }}
     >
-      <p className="eyebrow text-[0.6rem] text-aqua">{info.legend ? "Legend, not a real animal" : info.where}</p>
+      <p className="eyebrow text-[0.6rem] text-aqua">{info.legend ? t("card.legend") : t(zoneKey(info.zoneId))}</p>
       <p className="mt-1 font-display text-2xl leading-tight text-white">{info.name}</p>
       <p className="font-mono text-[0.68rem] italic text-white/70">{info.latin}</p>
       <p className="mt-2 text-sm leading-snug text-white/90">{info.note}</p>

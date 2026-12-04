@@ -253,3 +253,32 @@ textarea:focus-visible {
     animation: none;
   }
 }
+
+/* languages that join their letters, or have no capitals, must not be spaced out or upper-cased */
+:lang(ar) *,
+:lang(ur) *,
+:lang(bn) *,
+:lang(zh) * {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+:lang(ar),
+:lang(ur) {
+  --font-display: "Noto Naskh Arabic", "Segoe UI", Tahoma, ui-serif, serif;
+  --font-sans: "Noto Naskh Arabic", "Segoe UI", Tahoma, ui-sans-serif, sans-serif;
+  --font-mono: "Noto Naskh Arabic", "Segoe UI", Tahoma, ui-sans-serif, sans-serif;
+}
+:lang(ur) {
+  --font-display: "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Jameel Noori Nastaleeq", "Segoe UI", Tahoma, serif;
+}
+:lang(bn) {
+  --font-display: "Noto Serif Bengali", "Nirmala UI", "Kohinoor Bangla", ui-serif, serif;
+  --font-sans: "Noto Sans Bengali", "Nirmala UI", "Kohinoor Bangla", ui-sans-serif, sans-serif;
+  --font-mono: "Noto Sans Bengali", "Nirmala UI", "Kohinoor Bangla", ui-sans-serif, sans-serif;
+}
+:lang(zh) {
+  --font-display: "Noto Serif SC", "Songti SC", "SimSun", ui-serif, serif;
+  --font-sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, sans-serif;
+  --font-mono: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, sans-serif;
+}
+:lang(ar) .font-display, :lang(ur) .font-display { line-height: 1.25; }

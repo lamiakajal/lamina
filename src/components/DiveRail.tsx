@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n";
 import { sonar } from "@/lib/sound";
 import SoundToggle from "./SoundToggle";
 
@@ -10,6 +11,7 @@ import SoundToggle from "./SoundToggle";
  * button to drift slowly down the page by itself (any touch, wheel or key stops it).
  */
 export default function DiveRail() {
+  const { t } = useT();
   const trackRef = useRef<HTMLDivElement>(null);
   const beadRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
@@ -87,7 +89,7 @@ export default function DiveRail() {
     <div className="pointer-events-none fixed bottom-0 right-2 top-0 z-30 flex flex-col items-center justify-center gap-3 sm:right-4">
       <button
         type="button"
-        aria-label="Back to the top"
+        aria-label={t("rail.top")}
         onClick={() => {
           setDrifting(false);
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -104,7 +106,7 @@ export default function DiveRail() {
         ref={trackRef}
         role="scrollbar"
         aria-orientation="vertical"
-        aria-label="Page position"
+        aria-label={t("rail.position")}
         aria-valuemin={0}
         aria-valuemax={100}
         className="group pointer-events-auto relative h-[38vh] w-6 cursor-pointer touch-none"
@@ -135,12 +137,12 @@ export default function DiveRail() {
             aria-hidden
             className="glow-text pointer-events-none absolute right-full top-1/2 mr-3 hidden -translate-y-1/2 whitespace-nowrap rounded-full border border-white/50 bg-white/10 px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.18em] backdrop-blur-sm sm:block"
           >
-            Dive for me
+            {t("rail.invite")}
           </span>
         )}
         <button
           type="button"
-          aria-label={drifting ? "Stop the slow descent" : "Drift down slowly"}
+          aria-label={drifting ? t("rail.stop") : t("rail.drift")}
           aria-pressed={drifting}
           onClick={() => {
             setInvite(false);
