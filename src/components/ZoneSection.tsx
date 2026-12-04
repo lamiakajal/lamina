@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n";
+import { useZoneText } from "@/lib/i18n/content";
 import type { Zone } from "@/lib/zones";
 import Reveal from "./Reveal";
 import WaveDivider from "./WaveDivider";
@@ -9,8 +10,9 @@ const fmt = new Intl.NumberFormat("en-US");
 
 type Props = { zone: Zone; index: number };
 
-export default function ZoneSection({ zone, index }: Props) {
+export default function ZoneSection({ zone: base, index }: Props) {
   const { t } = useT();
+  const zone = useZoneText(base);
   const right = index % 2 === 1;
   const n = String(index + 1).padStart(2, "0");
 
