@@ -55,6 +55,7 @@ export default function ScrollDriver() {
       last = now;
       if (store.reduced) store.current = store.target;
       else store.current += (store.target - store.current) * (1 - Math.exp(-dt * 3.5));
+      if (store.current > store.deepest) store.deepest = store.current;
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);

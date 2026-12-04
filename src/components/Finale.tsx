@@ -1,5 +1,6 @@
 import JoinForm from "./JoinForm";
 import Reveal from "./Reveal";
+import ShareDive from "./ShareDive";
 
 export default function Finale() {
   return (
@@ -20,6 +21,7 @@ export default function Finale() {
         <div className="mt-10">
           <JoinForm />
         </div>
+        <ShareDive />
       </Reveal>
     </section>
   );
