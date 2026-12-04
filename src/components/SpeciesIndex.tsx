@@ -1,10 +1,69 @@
+"use client";
+
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { hasCreature } from "@/lib/media";
-import { LEGENDS, SPECIES_COUNT, ZONES } from "@/lib/zones";
+import { getSeen, getServerSeen, subscribeSeen, toggleSeen } from "@/lib/seen";
+import { LEGENDS, SPECIES_COUNT, ZONES, type Species } from "@/lib/zones";
 import { LaminaMark } from "./LaminaLogo";
 import Reveal from "./Reveal";
 
-/** Every animal from the dive, grouped by layer. Uses the photo when one exists. */
+const matches = (s: Species, q: string) => !q || `${s.name} ${s.latin} ${s.note}`.toLowerCase().includes(q);
+
+function Card({ s, index, legend, seen }: { s: Species; index: number; legend?: boolean; seen: boolean }) {
+  return (
+    <li>
+      <Reveal delay={(index % 3) * 80} className="glass relative h-full p-4">
+        <button
+          type="button"
+          onClick={() => toggleSeen(s.name)}
+          aria-pressed={seen}
+          aria-label={seen ? `Unmark ${s.name} as seen` : `Mark ${s.name} as seen`}
+          className={`absolute right-3 top-3 z-10 rounded-full border px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.16em] transition ${
+            seen ? "border-aqua bg-aqua/20 text-aqua" : "border-white/30 text-pearl/70 hover:border-white/60"
+          }`}
+        >
+          {seen ? "Seen" : "Mark seen"}
+        </button>
+        <figure className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl">
+          {s.file && hasCreature(s.file) ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/creatures/${s.file}.webp`} alt={s.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-4" />
+          ) : (
+            <LaminaMark size={44} className="text-pearl/20" />
+          )}
+        </figure>
+        {legend && <p className="eyebrow mt-4 text-[0.62rem] text-brass">Legend, not a real animal</p>}
+        <h4 className={`${legend ? "mt-1" : "mt-4"} text-lg font-medium text-pearl`}>{s.name}</h4>
+        <p className="font-display text-base italic text-aqua/90">{s.latin}</p>
+        <p className="mt-2 text-sm leading-relaxed text-pearl/85">{s.note}</p>
+      </Reveal>
+    </li>
+  );
+}
+
+/** Every animal from the dive, grouped by layer. Search, filter by layer and keep track of the ones you have met. */
 export default function SpeciesIndex() {
+  const [query, setQuery] = useState("");
+  const [zone, setZone] = useState<string>("all"); // zone id, "legends" or "all"
+  const [hideSeen, setHideSeen] = useState(false);
+  const seenList = useSyncExternalStore(subscribeSeen, getSeen, getServerSeen);
+  const seen = useMemo(() => new Set(seenList), [seenList]);
+
+  const q = query.trim().toLowerCase();
+  const keep = (s: Species) => matches(s, q) && !(hideSeen && seen.has(s.name));
+
+  const groups = ZONES.map((z, zi) => ({ id: z.id, zi, z, list: z.species.filter(keep) })).filter(
+    (g) => (zone === "all" || zone === g.id) && g.list.length > 0,
+  );
+  const legends = zone === "all" || zone === "legends" ? LEGENDS.filter(keep) : [];
+  const nothing = groups.length === 0 && legends.length === 0;
+
+  const seenReal = ZONES.reduce((n, z) => n + z.species.filter((s) => seen.has(s.name)).length, 0);
+  const chip = (on: boolean) =>
+    `rounded-full border px-3.5 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.14em] transition ${
+      on ? "border-white bg-white/90 text-ink" : "border-white/30 text-pearl/80 hover:border-white/60"
+    }`;
+
   return (
     <section id="field-guide" aria-labelledby="guide-title" className="relative px-6 py-32 sm:px-14 lg:px-24">
       <div className="mx-auto max-w-6xl">
@@ -18,9 +77,44 @@ export default function SpeciesIndex() {
           </p>
         </Reveal>
 
-        <div className="mt-20 space-y-24">
-          {ZONES.map((z, zi) => (
-            <div key={z.id}>
+        <div className="glass mt-12 space-y-4 p-4 sm:p-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="sr-only" htmlFor="guide-search">
+              Search the field guide
+            </label>
+            <input
+              id="guide-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by name or fact"
+              className="min-w-0 flex-1 rounded-full border border-white/30 bg-black/20 px-4 py-2 text-sm text-pearl placeholder:text-pearl/50 focus:border-aqua focus:outline-none sm:max-w-sm"
+            />
+            <p className="font-mono text-xs text-pearl/80" aria-live="polite">
+              Seen {seenReal} of {SPECIES_COUNT}
+            </p>
+            <button type="button" aria-pressed={hideSeen} onClick={() => setHideSeen((v) => !v)} className={chip(hideSeen)}>
+              Hide seen
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by layer">
+            <button type="button" aria-pressed={zone === "all"} onClick={() => setZone("all")} className={chip(zone === "all")}>
+              All
+            </button>
+            {ZONES.map((z) => (
+              <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => setZone(z.id)} className={chip(zone === z.id)}>
+                {z.name.replace(" zone", "")}
+              </button>
+            ))}
+            <button type="button" aria-pressed={zone === "legends"} onClick={() => setZone("legends")} className={chip(zone === "legends")}>
+              Legends
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-16 space-y-24">
+          {groups.map(({ id, zi, z, list }) => (
+            <div key={id}>
               <Reveal className="flex items-baseline justify-between gap-6 border-b border-pearl/20 pb-4">
                 <h3 className="font-display text-3xl sm:text-4xl">
                   <span className="mr-4 font-mono text-sm text-brass">0{zi + 1}</span>
@@ -30,63 +124,36 @@ export default function SpeciesIndex() {
                   {z.from.toLocaleString("en-US")} to {z.to.toLocaleString("en-US")} m
                 </p>
               </Reveal>
-
               <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-                {z.species.map((s, i) => (
-                  <li key={s.name}>
-                    <Reveal delay={(i % 3) * 80} className="glass h-full p-4">
-                      <figure className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl">
-                        {s.file && hasCreature(s.file) ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={`/creatures/${s.file}.webp`}
-                            alt={s.name}
-                            loading="lazy" decoding="async"
-                            className="h-full w-full object-contain p-4"
-                          />
-                        ) : (
-                          <LaminaMark size={44} className="text-pearl/20" />
-                        )}
-                      </figure>
-                      <h4 className="mt-4 text-lg font-medium text-pearl">{s.name}</h4>
-                      <p className="font-display text-base italic text-aqua/90">{s.latin}</p>
-                      <p className="mt-2 text-sm leading-relaxed text-pearl/85">{s.note}</p>
-                    </Reveal>
-                  </li>
+                {list.map((s, i) => (
+                  <Card key={s.name} s={s} index={i} seen={seen.has(s.name)} />
                 ))}
               </ul>
             </div>
           ))}
 
-          <div>
-            <Reveal className="flex items-baseline justify-between gap-6 border-b border-pearl/20 pb-4">
-              <h3 className="font-display text-3xl sm:text-4xl">
-                <span className="mr-4 font-mono text-sm text-brass">06</span>
-                Legends
-              </h3>
-              <p className="eyebrow hidden text-[0.65rem] text-pearl/78 sm:block">Not real animals</p>
-            </Reveal>
-            <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {LEGENDS.map((s, i) => (
-                <li key={s.name}>
-                  <Reveal delay={(i % 3) * 80} className="glass h-full p-4">
-                    <figure className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl">
-                      {s.file && hasCreature(s.file) ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={`/creatures/${s.file}.webp`} alt={s.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-4" />
-                      ) : (
-                        <LaminaMark size={44} className="text-pearl/20" />
-                      )}
-                    </figure>
-                    <p className="eyebrow mt-4 text-[0.62rem] text-brass">Legend, not a real animal</p>
-                    <h4 className="mt-1 text-lg font-medium text-pearl">{s.name}</h4>
-                    <p className="font-display text-base italic text-aqua/90">{s.latin}</p>
-                    <p className="mt-2 text-sm leading-relaxed text-pearl/85">{s.note}</p>
-                  </Reveal>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {legends.length > 0 && (
+            <div>
+              <Reveal className="flex items-baseline justify-between gap-6 border-b border-pearl/20 pb-4">
+                <h3 className="font-display text-3xl sm:text-4xl">
+                  <span className="mr-4 font-mono text-sm text-brass">06</span>
+                  Legends
+                </h3>
+                <p className="eyebrow hidden text-[0.65rem] text-pearl/78 sm:block">Not real animals</p>
+              </Reveal>
+              <ul className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                {legends.map((s, i) => (
+                  <Card key={s.name} s={s} index={i} legend seen={seen.has(s.name)} />
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {nothing && (
+            <p className="text-center text-pearl/80" role="status">
+              No animal matches that. Try another word, or clear the filters.
+            </p>
+          )}
         </div>
       </div>
     </section>

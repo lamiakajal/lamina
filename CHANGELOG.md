@@ -5,6 +5,7 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- Field guide: search, filter by layer, hide seen, and a "Seen" mark per animal. Tapping an animal in the water marks it seen. Stored in the browser only.
 - Tap an animal in the water to see its name, zone and a short note.
 - Depth milestones: a short caption appears as you pass real landmarks (40 m scuba limit, Titanic, Challenger Deep).
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { markSeen } from "@/lib/seen";
 import { findAt, getPicked, getServerPicked, setPicked, subscribePick } from "@/lib/pick";
 import { LEGENDS, ZONES, type Species } from "@/lib/zones";
 
@@ -28,8 +29,11 @@ export default function CreatureCard() {
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = -((e.clientY / window.innerHeight) * 2 - 1);
       const hit = findAt(nx, ny);
-      if (hit && byFile.has(hit.file)) setPicked(hit.file, e.clientX, e.clientY);
-      else setPicked(null);
+      const found = hit ? byFile.get(hit.file) : undefined;
+      if (hit && found) {
+        setPicked(hit.file, e.clientX, e.clientY);
+        markSeen(found.name);
+      } else setPicked(null);
     };
     window.addEventListener("click", onClick);
     return () => window.removeEventListener("click", onClick);
