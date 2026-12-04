@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame, useLoader } from "@react-three/fiber";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { registerFinder } from "@/lib/pick";
 import { mulberry32 } from "@/lib/rand";
 import { store } from "@/lib/store";
 import { ZONE_H, zoneY } from "./config";
@@ -116,6 +117,31 @@ export function SpriteSchool(p: Props) {
   }, []);
 
   const o = useMemo(() => new THREE.Object3D(), []);
+  const camera = useThree((st) => st.camera);
+  // where every picture was drawn last frame: x, y, z, width, height. Only read when someone taps.
+  const spots = useMemo(() => new Float32Array(items.length * 5), [items.length]);
+
+  useEffect(() => {
+    const centre = new THREE.Vector3();
+    const edge = new THREE.Vector3();
+    return registerFinder((nx, ny) => {
+      let best: { file: string; depth: number } | null = null;
+      for (let i = 0; i < items.length; i++) {
+        const k = i * 5;
+        centre.set(spots[k], spots[k + 1], spots[k + 2]).project(camera);
+        if (centre.z > 1 || Math.abs(centre.x) > 1.3 || Math.abs(centre.y) > 1.3) continue;
+        edge.set(spots[k] + spots[k + 3] / 2, spots[k + 1] + spots[k + 4] / 2, spots[k + 2]).project(camera);
+        // a little generous, and never smaller than a fingertip
+        const hx = Math.max(0.06, Math.abs(edge.x - centre.x) * 1.1);
+        const hy = Math.max(0.06, Math.abs(edge.y - centre.y) * 1.1);
+        if (Math.abs(nx - centre.x) > hx || Math.abs(ny - centre.y) > hy) continue;
+        const depth = -spots[k + 2];
+        if (!best || depth < best.depth) best = { file: p.file, depth };
+      }
+      return best;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, spots, camera]);
 
   useFrame(() => {
     const mesh = ref.current;
@@ -154,6 +180,11 @@ export function SpriteSchool(p: Props) {
       o.scale.set(h * aspect * (swimmer ? dir : 1) * (2 - squash), h * squash, 1);
       o.updateMatrix();
       mesh.setMatrixAt(i, o.matrix);
+      spots[i * 5] = o.position.x;
+      spots[i * 5 + 1] = y;
+      spots[i * 5 + 2] = f.z;
+      spots[i * 5 + 3] = o.scale.x;
+      spots[i * 5 + 4] = o.scale.y;
     }
     mesh.instanceMatrix.needsUpdate = true;
   });

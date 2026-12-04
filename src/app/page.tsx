@@ -1,3 +1,4 @@
+import CreatureCard from "@/components/CreatureCard";
 import DiveRail from "@/components/DiveRail";
 import Finale from "@/components/Finale";
 import Footer from "@/components/Footer";
@@ -26,6 +27,7 @@ export default function Home() {
       <VideoLayers />
       <Hud />
       <Milestones />
+      <CreatureCard />
       <DiveRail />
       <main id="top" className="relative z-10">
         <Hero />
