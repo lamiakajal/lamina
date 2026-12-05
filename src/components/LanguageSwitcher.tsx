@@ -1,20 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LANGS, setLang, useT } from "@/lib/i18n";
+import { LANGS, useSetLang, useT } from "@/lib/i18n";
 
 /** A small globe button that opens the list of languages. */
 export default function LanguageSwitcher() {
   const { t, lang } = useT();
+  const setLang = useSetLang();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-
-  // the page's language and reading direction follow the choice
-  useEffect(() => {
-    const current = LANGS.find((l) => l.code === lang) ?? LANGS[0];
-    document.documentElement.lang = current.code;
-    document.documentElement.dir = current.dir;
-  }, [lang]);
 
   useEffect(() => {
     if (!open) return;

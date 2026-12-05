@@ -1,7 +1,11 @@
 import { SITE } from "@/lib/site";
+import { pathFor, type LangCode } from "@/lib/i18n/lang";
+import { META } from "@/lib/i18n/meta";
 
 /** Structured data that ties the site to its author, so search engines can connect the two. */
-export default function JsonLd() {
+export default function JsonLd({ lang }: { lang: LangCode }) {
+  const { title, description } = META[lang];
+  const pageUrl = lang === "en" ? SITE.url : `${SITE.url}${pathFor(lang)}`;
   const personId = `${SITE.author.url}/#person`;
 
   const graph = [
@@ -18,17 +22,18 @@ export default function JsonLd() {
       "@id": `${SITE.url}/#website`,
       url: SITE.url,
       name: SITE.name,
-      description: SITE.description,
-      inLanguage: "en",
+      description,
+      inLanguage: lang,
       author: { "@id": personId },
       publisher: { "@id": personId },
     },
     {
       "@type": "CreativeWork",
-      "@id": `${SITE.url}/#work`,
-      name: SITE.title,
-      url: SITE.url,
-      description: SITE.description,
+      "@id": `${pageUrl}/#work`,
+      name: title,
+      url: pageUrl,
+      description,
+      inLanguage: lang,
       keywords: SITE.keywords.join(", "),
       author: { "@id": personId },
       isPartOf: { "@id": `${SITE.url}/#website` },

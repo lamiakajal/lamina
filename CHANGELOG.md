@@ -5,6 +5,7 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- Every language has its own address: `/` is English, then `/bn`, `/zh`, `/ar`, `/ur`, `/it` and `/de`. Each page is built in its own language, with a translated title and description for search results and link previews, `hreflang` links between the versions, and a sitemap that lists all seven. Changing language in the app updates the address too.
 - Quiz: five questions about the animals and their layers, in every language. Only the best score is kept, in the browser.
 - Phones and weaker devices play small copies of the background videos (about 2 MB instead of 14 MB). `scripts/make-mobile-videos.sh` makes them.
 - The sign-up form's error messages follow the chosen language.

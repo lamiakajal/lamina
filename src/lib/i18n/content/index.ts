@@ -1,6 +1,6 @@
 import type { Zone } from "../../zones";
 import type { LangCode } from "../lang";
-import { useLang } from "../lang";
+import { useLang } from "../provider";
 import { ar } from "./ar";
 import { bn } from "./bn";
 import { de } from "./de";

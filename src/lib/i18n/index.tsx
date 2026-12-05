@@ -2,9 +2,11 @@
 
 import { Fragment, useCallback, type ReactNode } from "react";
 import { en, type Dict, type Key } from "./en";
-import { useLang, type LangCode } from "./lang";
+import { useLang } from "./provider";
+import type { LangCode } from "./lang";
 
-export { LANGS, setLang, useLang, type LangCode } from "./lang";
+export { LANGS, type LangCode } from "./lang";
+export { useLang, useSetLang } from "./provider";
 export type { Key } from "./en";
 
 // the other languages load with the page: they are small, and a switch is then instant
