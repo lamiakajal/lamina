@@ -5,6 +5,7 @@ import { ar } from "./ar";
 import { bn } from "./bn";
 import { de } from "./de";
 import { it } from "./it";
+import { deep1 } from "./species-deep1";
 import { sunlight } from "./species-sunlight";
 import type { Content, SpeciesPack, SpeciesText, ZoneId } from "./types";
 import { ur } from "./ur";
@@ -14,7 +15,7 @@ import { zh } from "./zh";
 const CONTENT: Partial<Record<LangCode, Content>> = { bn, zh, ar, ur, it, de };
 
 // every group of animal translations; more are added as they are written
-const PACKS: SpeciesPack[] = [sunlight];
+const PACKS: SpeciesPack[] = [sunlight, deep1];
 
 const merged = new Map<string, SpeciesText>();
 function speciesFor(lang: LangCode): SpeciesText {
