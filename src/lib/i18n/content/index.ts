@@ -6,6 +6,7 @@ import { bn } from "./bn";
 import { de } from "./de";
 import { it } from "./it";
 import { deep1 } from "./species-deep1";
+import { deep2 } from "./species-deep2";
 import { sunlight } from "./species-sunlight";
 import type { Content, SpeciesPack, SpeciesText, ZoneId } from "./types";
 import { ur } from "./ur";
@@ -15,7 +16,7 @@ import { zh } from "./zh";
 const CONTENT: Partial<Record<LangCode, Content>> = { bn, zh, ar, ur, it, de };
 
 // every group of animal translations; more are added as they are written
-const PACKS: SpeciesPack[] = [sunlight, deep1];
+const PACKS: SpeciesPack[] = [sunlight, deep1, deep2];
 
 const merged = new Map<string, SpeciesText>();
 function speciesFor(lang: LangCode): SpeciesText {
@@ -33,7 +34,8 @@ export function useSpeciesText(): <T extends { name: string; note: string }>(s: 
   const lang = useLang();
   const all = speciesFor(lang);
   return <T extends { name: string; note: string }>(s: T): T => {
-    const hit = all[s.name];
+    // two animals share a name (the abyssal grenadier), so the start of the note is tried first
+    const hit = all[`${s.name}|${s.note.slice(0, 20)}`] ?? all[s.name];
     return hit ? { ...s, name: hit.name, note: hit.note } : s;
   };
 }
