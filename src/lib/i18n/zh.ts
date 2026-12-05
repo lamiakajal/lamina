@@ -91,6 +91,8 @@ export const zh: Dict = {
   "hud.atm": "个大气压",
   "hud.home": "Lamina，回到顶部",
   "hud.zones": "海洋分层",
+  "a11y.skip": "跳到正文",
+  "a11y.zoneNow": "进入：{name}",
   "hud.goto": "前往{name}",
 
   "pointer.fed": "已喂鱼 · {n}",

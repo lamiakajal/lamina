@@ -91,6 +91,8 @@ export const ar: Dict = {
   "hud.atm": "ض.ج",
   "hud.home": "لامينا، العودة إلى الأعلى",
   "hud.zones": "طبقات المحيط",
+  "a11y.skip": "انتقل إلى المحتوى",
+  "a11y.zoneNow": "الدخول إلى: {name}",
   "hud.goto": "اذهب إلى {name}",
 
   "pointer.fed": "أسماك أُطعمت · {n}",

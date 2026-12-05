@@ -12,6 +12,7 @@ import Programme from "@/components/Programme";
 import Quiz from "@/components/Quiz";
 import SceneLoader from "@/components/SceneLoader";
 import ScrollDriver from "@/components/ScrollDriver";
+import SkipLink from "@/components/SkipLink";
 import SpeciesIndex from "@/components/SpeciesIndex";
 import Stats from "@/components/Stats";
 import VideoLayers from "@/components/VideoLayers";
@@ -21,6 +22,7 @@ import { ZONES } from "@/lib/zones";
 export default function Home() {
   return (
     <>
+      <SkipLink />
       <Preloader />
       <SceneLoader />
       <ScrollDriver />
@@ -30,7 +32,7 @@ export default function Home() {
       <Milestones />
       <CreatureCard />
       <DiveRail />
-      <main id="top" className="relative z-10">
+      <main id="top" tabIndex={-1} className="relative z-10 outline-none">
         <Hero />
         <Intro />
         <Stats />

@@ -91,6 +91,8 @@ export const de: Dict = {
   "hud.atm": "atm",
   "hud.home": "Lamina, zurück nach oben",
   "hud.zones": "Meereszonen",
+  "a11y.skip": "Zum Inhalt springen",
+  "a11y.zoneNow": "Eintritt in: {name}",
   "hud.goto": "Zu {name}",
 
   "pointer.fed": "Gefütterte Fische · {n}",

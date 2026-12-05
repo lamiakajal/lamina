@@ -91,6 +91,8 @@ export const ur: Dict = {
   "hud.atm": "ماحول",
   "hud.home": "لیمینا، اوپر واپس",
   "hud.zones": "سمندر کی تہیں",
+  "a11y.skip": "مواد پر جائیں",
+  "a11y.zoneNow": "داخل ہو رہے ہیں: {name}",
   "hud.goto": "{name} پر جائیں",
 
   "pointer.fed": "کھلائی گئی مچھلیاں · {n}",

@@ -91,6 +91,8 @@ export const bn: Dict = {
   "hud.atm": "বায়ুমণ্ডল",
   "hud.home": "ল্যামিনা, ওপরে ফিরে যাও",
   "hud.zones": "সাগরের স্তর",
+  "a11y.skip": "মূল লেখায় যান",
+  "a11y.zoneNow": "প্রবেশ করছেন: {name}",
   "hud.goto": "{name}-এ যাও",
 
   "pointer.fed": "খাওয়ানো মাছ · {n}",

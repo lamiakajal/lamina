@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useT, zoneKey } from "@/lib/i18n";
 import { useSpeciesText } from "@/lib/i18n/content";
 import { hasCreature } from "@/lib/media";
@@ -55,6 +55,7 @@ export default function Quiz() {
   const [picked, setPicked] = useState<string | null>(null);
   const [best, setBest] = useState(0);
   const feedback = useRef<HTMLParagraphElement>(null);
+  const nextBtn = useRef<HTMLButtonElement>(null);
 
   const start = () => {
     setRound(makeRound());
@@ -75,6 +76,11 @@ export default function Quiz() {
     window.setTimeout(() => feedback.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
   };
 
+  // once an answer is in, keyboard focus moves to "next" instead of being lost on a disabled button
+  useEffect(() => {
+    if (picked !== null) nextBtn.current?.focus({ preventScroll: true });
+  }, [picked]);
+
   const next = () => {
     const done = step + 1 >= ROUNDS;
     if (done) {
@@ -94,7 +100,7 @@ export default function Quiz() {
     if (picked === null) return `${option} border-white/30 text-pearl hover:border-white/70 hover:bg-white/10`;
     if (right) return `${option} border-aqua bg-aqua/20 text-white`;
     if (key === picked) return `${option} border-rose-300 bg-rose-300/15 text-white`;
-    return `${option} border-white/15 text-pearl/60`;
+    return `${option} border-white/15 text-pearl/75`;
   };
 
   return (
@@ -170,7 +176,7 @@ export default function Quiz() {
               </p>
 
               {picked !== null && (
-                <button type="button" onClick={next} className="mt-3 rounded-full border border-aqua px-6 py-2.5 font-mono text-xs uppercase tracking-[0.18em] text-aqua transition hover:bg-aqua/15">
+                <button ref={nextBtn} type="button" onClick={next} className="mt-3 rounded-full border border-aqua px-6 py-2.5 font-mono text-xs uppercase tracking-[0.18em] text-aqua transition hover:bg-aqua/15">
                   {step + 1 >= ROUNDS ? t("quiz.finish") : t("quiz.next")}
                 </button>
               )}

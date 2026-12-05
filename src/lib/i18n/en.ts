@@ -91,6 +91,8 @@ export const en = {
   "hud.atm": "atm",
   "hud.home": "Lamina, back to the top",
   "hud.zones": "Ocean zones",
+  "a11y.skip": "Skip to the story",
+  "a11y.zoneNow": "Entering: {name}",
   "hud.goto": "Go to {name}",
 
   "pointer.fed": "Fish fed · {n}",

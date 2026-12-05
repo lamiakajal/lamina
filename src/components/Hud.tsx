@@ -57,6 +57,11 @@ export default function Hud() {
         <LanguageSwitcher />
       </div>
 
+      {/* screen readers hear the layer change, not the depth counter */}
+      <p className="sr-only" aria-live="polite">
+        {zone > 0 || store.current > 0.2 ? t("a11y.zoneNow", { name: t(zoneKey(ZONES[zone].id)) }) : ""}
+      </p>
+
       <div className="text-end" aria-live="off">
         <p className="eyebrow text-white">{t("hud.depth")}</p>
         <p className="font-display text-4xl leading-none tabular-nums sm:text-5xl">

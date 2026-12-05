@@ -28,6 +28,7 @@ export default function DiveRail() {
     const paint = () => {
       const p = Math.min(1, Math.max(0, window.scrollY / max()));
       if (beadRef.current) beadRef.current.style.top = `${p * 100}%`;
+      trackRef.current?.setAttribute("aria-valuenow", String(Math.round(p * 100)));
       if (fillRef.current) fillRef.current.style.transform = `scaleY(${p})`;
       setAway(window.scrollY > window.innerHeight * 0.5);
       if (window.scrollY > window.innerHeight * 2.5) setInvite(false);
@@ -109,6 +110,26 @@ export default function DiveRail() {
         aria-label={t("rail.position")}
         aria-valuemin={0}
         aria-valuemax={100}
+        aria-valuenow={0}
+        aria-controls="top"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          // the same keys a native scroll bar answers to
+          const page = window.innerHeight * 0.9;
+          const line = window.innerHeight * 0.15;
+          const to: Record<string, number> = {
+            ArrowDown: window.scrollY + line,
+            ArrowUp: window.scrollY - line,
+            PageDown: window.scrollY + page,
+            PageUp: window.scrollY - page,
+            Home: 0,
+            End: max(),
+          };
+          if (!(e.key in to)) return;
+          e.preventDefault();
+          setDrifting(false);
+          jump(Math.min(max(), Math.max(0, to[e.key])));
+        }}
         className="group pointer-events-auto relative h-[38vh] w-6 cursor-pointer touch-none"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);

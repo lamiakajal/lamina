@@ -26,7 +26,7 @@ function Card({ s: raw, index, legend, seen }: { s: Species; index: number; lege
           aria-pressed={seen}
           aria-label={seen ? t("guide.unmarkAria", { name: s.name }) : t("guide.markAria", { name: s.name })}
           className={`absolute right-3 top-3 z-10 rounded-full border px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.16em] transition ${
-            seen ? "border-aqua bg-aqua/20 text-aqua" : "border-white/30 text-pearl/70 hover:border-white/60"
+            seen ? "border-aqua bg-aqua/20 text-aqua" : "border-white/30 text-pearl/85 hover:border-white/60"
           }`}
         >
           {seen ? t("guide.seen") : t("guide.mark")}
