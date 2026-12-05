@@ -5,6 +5,7 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- Phones and weaker devices play small copies of the background videos (about 2 MB instead of 14 MB). `scripts/make-mobile-videos.sh` makes them.
 - The sign-up form's error messages follow the chosen language.
 - Seven languages: English, Bengali, Chinese, Arabic, Urdu, Italian and German. A globe button next to the logo switches the whole interface, remembers the choice, and follows the browser language on a first visit. Arabic and Urdu read right to left. The five zone stories are translated too; animal cards are being translated zone by zone, all zones and the legends are translated.
 - Small fish are shy: they slide away from the cursor or a finger and drift back when it leaves.
@@ -14,6 +15,7 @@ All notable changes to this project are listed here.
 - Depth milestones: a short caption appears as you pass real landmarks (40 m scuba limit, Titanic, Challenger Deep).
 
 ### Changed
+- The outside source link now points to the author's website.
 - Music is now five MP3 loops played through `<audio>` instead of a live synth, so it keeps playing on phones and desktops.
 - Mermaid, merfolk, siren and sea dragon appear in every zone, several of each.
 - Creature textures capped at 800 px and only mounted near the current zone.

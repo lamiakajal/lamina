@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n";
+import { SITE } from "@/lib/site";
 import Reveal from "./Reveal";
 
 const STATS = [
@@ -25,8 +26,8 @@ export default function Stats() {
       <p className="mx-auto mt-6 max-w-6xl text-xs text-pearl/75">
         {slots("stats.source", {
           link: (
-            <a className="underline underline-offset-4 hover:text-aqua" href="https://oceanexplorer.noaa.gov" rel="noopener">
-          NOAA Ocean Exploration
+            <a className="underline underline-offset-4 hover:text-aqua" href={SITE.author.url}>
+          lamiakajal.com
         </a>
           ),
         })}

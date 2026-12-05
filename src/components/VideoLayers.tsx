@@ -59,10 +59,12 @@ const FIRST = 4;
 export default function VideoLayers() {
   const refs = useRef<(HTMLVideoElement | null)[]>([]);
   const [allowed, setAllowed] = useState(false);
+  const [small, setSmall] = useState(false); // phones and weaker devices get the smaller copies
 
   // skip the heavy loops when someone has asked their browser to save data
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    setSmall(isLowEnd());
     setAllowed(!conn?.saveData);
   }, []);
 
@@ -148,7 +150,7 @@ export default function VideoLayers() {
             ref={(el) => {
               refs.current[i] = el;
             }}
-            src={`/video/${layer.name}.mp4`}
+            src={small && layer.blend !== "screen" ? `/video/m/${layer.name}.mp4` : `/video/${layer.name}.mp4`}
             className={`${base} ${layer.blend === "screen" ? "mix-blend-screen" : ""}`}
             muted
             loop

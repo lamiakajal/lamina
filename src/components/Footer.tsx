@@ -17,9 +17,9 @@ const link = "text-pearl/85 transition hover:text-aqua";
 
 export default function Footer() {
   const { t, slots } = useT();
-  const noaa = (
-    <a className="underline underline-offset-4 hover:text-aqua" href="https://oceanexplorer.noaa.gov" rel="noopener">
-      NOAA Ocean Exploration
+  const site = (
+    <a className="underline underline-offset-4 hover:text-aqua" href={SITE.author.url}>
+      lamiakajal.com
     </a>
   );
   return (
@@ -76,7 +76,7 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto mt-16 flex max-w-6xl flex-col gap-4 border-t border-pearl/10 pt-6 text-xs leading-relaxed text-pearl/75 sm:flex-row sm:items-center sm:justify-between">
-        <p>{slots("foot.legal", { year: String(new Date().getFullYear()), name: SITE.author.name, link: noaa })}</p>
+        <p>{slots("foot.legal", { year: String(new Date().getFullYear()), name: SITE.author.name, link: site })}</p>
         <a href="#top" className="eyebrow shrink-0 text-[0.65rem] text-pearl/80 transition hover:text-aqua">
           {t("foot.top")}
         </a>
