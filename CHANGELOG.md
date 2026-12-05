@@ -5,6 +5,7 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- Quiz: five questions about the animals and their layers, in every language. Only the best score is kept, in the browser.
 - Phones and weaker devices play small copies of the background videos (about 2 MB instead of 14 MB). `scripts/make-mobile-videos.sh` makes them.
 - The sign-up form's error messages follow the chosen language.
 - Seven languages: English, Bengali, Chinese, Arabic, Urdu, Italian and German. A globe button next to the logo switches the whole interface, remembers the choice, and follows the browser language on a first visit. Arabic and Urdu read right to left. The five zone stories are translated too; animal cards are being translated zone by zone, all zones and the legends are translated.

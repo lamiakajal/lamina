@@ -9,6 +9,7 @@ import Milestones from "@/components/Milestones";
 import PointerLayer from "@/components/PointerLayer";
 import Preloader from "@/components/Preloader";
 import Programme from "@/components/Programme";
+import Quiz from "@/components/Quiz";
 import SceneLoader from "@/components/SceneLoader";
 import ScrollDriver from "@/components/ScrollDriver";
 import SpeciesIndex from "@/components/SpeciesIndex";
@@ -39,6 +40,7 @@ export default function Home() {
           ))}
         </div>
         <SpeciesIndex />
+        <Quiz />
         <Programme />
         <Finale />
         <Footer />

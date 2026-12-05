@@ -152,6 +152,26 @@ export const en = {
   "guide.unmarkAria": "Unmark {name} as seen",
   "guide.to": "{a} to {b} m",
   "guide.none": "No animal matches that. Try another word, or clear the filters.",
+
+  "quiz.eyebrow": "Test yourself",
+  "quiz.title": "How well do you know the layers?",
+  "quiz.intro": "Five quick questions about the animals you passed. Pick the right answer to keep going.",
+  "quiz.start": "Start the quiz",
+  "quiz.progress": "Question {n} of {total}",
+  "quiz.q.layer": "Which layer does this animal live in?",
+  "quiz.q.animal": "Which animal is described here?",
+  "quiz.right": "Correct.",
+  "quiz.wrongLayer": "Not quite. It lives in the {zone}.",
+  "quiz.wrongAnimal": "Not quite. It is the {name}.",
+  "quiz.next": "Next question",
+  "quiz.finish": "See my score",
+  "quiz.score": "You got {a} of {b}.",
+  "quiz.best": "Best so far: {a} of {b}",
+  "quiz.v.high": "You know the ocean well.",
+  "quiz.v.mid": "A good dive. Try again to go deeper.",
+  "quiz.v.low": "Plenty to discover. The field guide above can help.",
+  "quiz.again": "Play again",
+  "quiz.options": "Answers",
 } as const;
 
 export type Key = keyof typeof en;
