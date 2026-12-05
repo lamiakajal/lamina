@@ -14,6 +14,8 @@ export type ZoneText = {
 
 export type Content = {
   zones: Record<ZoneId, ZoneText>;
-  // animal cards, keyed by the English name; anything missing stays English
-  species?: Record<string, { name: string; note: string }>;
 };
+
+// animal names and notes, keyed by the English name; anything missing stays English
+export type SpeciesText = Record<string, { name: string; note: string }>;
+export type SpeciesPack = Partial<Record<"bn" | "zh" | "ar" | "ur" | "it" | "de", SpeciesText>>;

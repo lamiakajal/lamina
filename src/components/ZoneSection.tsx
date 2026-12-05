@@ -1,7 +1,7 @@
 "use client";
 
 import { useT } from "@/lib/i18n";
-import { useZoneText } from "@/lib/i18n/content";
+import { useSpeciesText, useZoneText } from "@/lib/i18n/content";
 import type { Zone } from "@/lib/zones";
 import Reveal from "./Reveal";
 import WaveDivider from "./WaveDivider";
@@ -13,6 +13,7 @@ type Props = { zone: Zone; index: number };
 export default function ZoneSection({ zone: base, index }: Props) {
   const { t } = useT();
   const zone = useZoneText(base);
+  const tr = useSpeciesText();
   const right = index % 2 === 1;
   const n = String(index + 1).padStart(2, "0");
 
@@ -66,12 +67,15 @@ export default function ZoneSection({ zone: base, index }: Props) {
         <p className="mt-8 border-l-2 border-brass/70 pl-4 text-sm leading-relaxed text-pearl/92">{zone.fact}</p>
 
         <ul className="mt-8 divide-y divide-pearl/15 border-y border-pearl/15 text-sm">
-          {zone.species.slice(0, 3).map((s) => (
-            <li key={s.name} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-baseline sm:gap-4">
+          {zone.species.slice(0, 3).map((raw) => {
+            const s = tr(raw);
+            return (
+            <li key={raw.name} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:items-baseline sm:gap-4">
               <span className="font-medium text-pearl sm:w-40 sm:shrink-0">{s.name}</span>
               <span className="text-pearl/85">{s.note}</span>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </Reveal>
     </section>

@@ -2,22 +2,27 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { useT, zoneChipKey, zoneKey } from "@/lib/i18n";
+import { useSpeciesText } from "@/lib/i18n/content";
 import { hasCreature } from "@/lib/media";
 import { getSeen, getServerSeen, subscribeSeen, toggleSeen } from "@/lib/seen";
 import { LEGENDS, SPECIES_COUNT, ZONES, type Species } from "@/lib/zones";
 import { LaminaMark } from "./LaminaLogo";
 import Reveal from "./Reveal";
 
-const matches = (s: Species, q: string) => !q || `${s.name} ${s.latin} ${s.note}`.toLowerCase().includes(q);
+// searches the English card and the translated one, so either spelling finds the animal
+const matches = (s: Species, shown: Species, q: string) =>
+  !q || `${s.name} ${shown.name} ${s.latin} ${shown.note}`.toLowerCase().includes(q);
 
-function Card({ s, index, legend, seen }: { s: Species; index: number; legend?: boolean; seen: boolean }) {
+function Card({ s: raw, index, legend, seen }: { s: Species; index: number; legend?: boolean; seen: boolean }) {
   const { t } = useT();
+  const tr = useSpeciesText();
+  const s = tr(raw);
   return (
     <li>
       <Reveal delay={(index % 3) * 80} className="glass relative h-full p-4">
         <button
           type="button"
-          onClick={() => toggleSeen(s.name)}
+          onClick={() => toggleSeen(raw.name)}
           aria-pressed={seen}
           aria-label={seen ? t("guide.unmarkAria", { name: s.name }) : t("guide.markAria", { name: s.name })}
           className={`absolute right-3 top-3 z-10 rounded-full border px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.16em] transition ${
@@ -53,7 +58,8 @@ export default function SpeciesIndex() {
   const seen = useMemo(() => new Set(seenList), [seenList]);
 
   const q = query.trim().toLowerCase();
-  const keep = (s: Species) => matches(s, q) && !(hideSeen && seen.has(s.name));
+  const tr = useSpeciesText();
+  const keep = (s: Species) => matches(s, tr(s), q) && !(hideSeen && seen.has(s.name));
 
   const groups = ZONES.map((z, zi) => ({ id: z.id, zi, z, list: z.species.filter(keep) })).filter(
     (g) => (zone === "all" || zone === g.id) && g.list.length > 0,

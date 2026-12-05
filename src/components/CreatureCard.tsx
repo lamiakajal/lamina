@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useT, zoneKey } from "@/lib/i18n";
+import { useSpeciesText } from "@/lib/i18n/content";
 import { markSeen } from "@/lib/seen";
 import { findAt, getPicked, getServerPicked, setPicked, subscribePick } from "@/lib/pick";
 import { LEGENDS, ZONES, type Species } from "@/lib/zones";
@@ -14,6 +15,7 @@ type Info = Species & { zoneId: string; legend: boolean };
 /** Tap an animal in the water and a small card names it. */
 export default function CreatureCard() {
   const { t } = useT();
+  const tr = useSpeciesText();
   const picked = useSyncExternalStore(subscribePick, getPicked, getServerPicked);
 
   const byFile = useMemo(() => {
@@ -56,7 +58,8 @@ export default function CreatureCard() {
     };
   }, [picked]);
 
-  const info = picked ? byFile.get(picked.file) : undefined;
+  const base = picked ? byFile.get(picked.file) : undefined;
+  const info = base ? tr(base) : undefined;
   if (!picked || !info) return null;
 
   // keep the card on screen: above the tap on phones, beside it on wide screens
