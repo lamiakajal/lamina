@@ -65,6 +65,11 @@ export const zh: Dict = {
   "join.doneDemo": "谢谢。这个网站副本没有连接数据库，所以没有保存任何内容。",
   "join.errForm": "出了点问题，请重试。",
   "join.errNet": "无法连接服务器，请重试。",
+  "join.err.name": "请输入你的姓名（2 到 80 个字符）。",
+  "join.err.email": "请输入有效的电子邮箱地址。",
+  "join.err.role": "请选择一项。",
+  "join.err.message": "留言请控制在 1000 个字符以内。",
+  "join.err.consent": "请勾选复选框后继续。",
 
   "zone.label": "第 {n} 区",
   "zone.light": "光线",

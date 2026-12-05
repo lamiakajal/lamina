@@ -65,6 +65,11 @@ export const de: Dict = {
   "join.doneDemo": "Danke. Diese Kopie der Seite läuft ohne Datenbank, daher wurde nichts gespeichert.",
   "join.errForm": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
   "join.errNet": "Der Server ist nicht erreichbar. Bitte versuche es erneut.",
+  "join.err.name": "Bitte gib deinen Namen ein (2 bis 80 Zeichen).",
+  "join.err.email": "Bitte gib eine gültige E-Mail-Adresse ein.",
+  "join.err.role": "Bitte wähle eine Option.",
+  "join.err.message": "Bitte halte die Nachricht unter 1000 Zeichen.",
+  "join.err.consent": "Bitte setze das Häkchen, um fortzufahren.",
 
   "zone.label": "Zone {n}",
   "zone.light": "Licht",

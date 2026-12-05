@@ -70,12 +70,12 @@ export default function JoinForm() {
         <label className="field-label block text-sm text-pearl/92">
           {t("join.name")}
           <span className="line"><input name="name" type="text" required maxLength={80} autoComplete="name" className={field} aria-invalid={!!errors.name} /></span>
-          {errors.name && <span className="mt-1 block text-xs text-rose-300">{errors.name}</span>}
+          {errors.name && <span className="mt-1 block text-xs text-rose-300">{t("join.err.name")}</span>}
         </label>
         <label className="field-label block text-sm text-pearl/92">
           {t("join.email")}
           <span className="line"><input name="email" type="email" required maxLength={254} autoComplete="email" className={field} aria-invalid={!!errors.email} /></span>
-          {errors.email && <span className="mt-1 block text-xs text-rose-300">{errors.email}</span>}
+          {errors.email && <span className="mt-1 block text-xs text-rose-300">{t("join.err.email")}</span>}
         </label>
       </div>
 
@@ -91,13 +91,13 @@ export default function JoinForm() {
             </option>
           ))}
         </select></span>
-        {errors.role && <span className="mt-1 block text-xs text-rose-300">{errors.role}</span>}
+        {errors.role && <span className="mt-1 block text-xs text-rose-300">{t("join.err.role")}</span>}
       </label>
 
       <label className="field-label mt-5 block text-sm text-pearl/92">
         {t("join.message")} <span className="text-pearl/65">{t("join.optional")}</span>
         <span className="line"><textarea name="message" rows={3} maxLength={1000} className={field} /></span>
-        {errors.message && <span className="mt-1 block text-xs text-rose-300">{errors.message}</span>}
+        {errors.message && <span className="mt-1 block text-xs text-rose-300">{t("join.err.message")}</span>}
       </label>
 
       {/* honeypot: hidden from people, bots tend to fill it in */}
@@ -112,7 +112,7 @@ export default function JoinForm() {
         <input name="consent" type="checkbox" className="mt-1 h-4 w-4 accent-[#6fe3d4]" />
         <span>{t("join.consent")}</span>
       </label>
-      {errors.consent && <p className="mt-1 text-xs text-rose-300">{errors.consent}</p>}
+      {errors.consent && <p className="mt-1 text-xs text-rose-300">{t("join.err.consent")}</p>}
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <button

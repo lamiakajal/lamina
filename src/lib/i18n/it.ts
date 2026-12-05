@@ -65,6 +65,11 @@ export const it: Dict = {
   "join.doneDemo": "Grazie. Questa copia del sito funziona senza database, quindi non è stato salvato nulla.",
   "join.errForm": "Qualcosa è andato storto. Riprova.",
   "join.errNet": "Impossibile raggiungere il server. Riprova.",
+  "join.err.name": "Inserisci il tuo nome (da 2 a 80 caratteri).",
+  "join.err.email": "Inserisci un indirizzo email valido.",
+  "join.err.role": "Scegli un'opzione.",
+  "join.err.message": "Mantieni il messaggio sotto i 1000 caratteri.",
+  "join.err.consent": "Spunta la casella per continuare.",
 
   "zone.label": "Zona {n}",
   "zone.light": "Luce",

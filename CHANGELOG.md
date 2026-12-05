@@ -5,6 +5,7 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- The sign-up form's error messages follow the chosen language.
 - Seven languages: English, Bengali, Chinese, Arabic, Urdu, Italian and German. A globe button next to the logo switches the whole interface, remembers the choice, and follows the browser language on a first visit. Arabic and Urdu read right to left. The five zone stories are translated too; animal cards are being translated zone by zone, all zones and the legends are translated.
 - Small fish are shy: they slide away from the cursor or a finger and drift back when it leaves.
 - "Share my dive" button at the bottom: draws a picture with the deepest point reached and the animals met, then shares or saves it.

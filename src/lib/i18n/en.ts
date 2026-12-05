@@ -65,6 +65,11 @@ export const en = {
   "join.doneDemo": "Thank you. This copy of the site is running without a database, so nothing was saved.",
   "join.errForm": "Something went wrong. Please try again.",
   "join.errNet": "Could not reach the server. Please try again.",
+  "join.err.name": "Please enter your name (2 to 80 characters).",
+  "join.err.email": "Please enter a valid email address.",
+  "join.err.role": "Please choose one option.",
+  "join.err.message": "Please keep the message under 1000 characters.",
+  "join.err.consent": "Please tick the box to continue.",
 
   "zone.label": "Zone {n}",
   "zone.light": "Light",
