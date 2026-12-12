@@ -3,6 +3,7 @@ import { test } from "node:test";
 import sitemap from "../src/app/sitemap";
 import { LANGS, pathFor } from "../src/lib/i18n/lang";
 import { META } from "../src/lib/i18n/meta";
+import { SPECIES_PAGES } from "../src/lib/speciesPages";
 
 test("every language has a title and description of a sensible length", () => {
   for (const l of LANGS) {
@@ -19,7 +20,7 @@ test("English is at the root and the others under their code", () => {
 
 test("the sitemap lists every language and each lists all the others", () => {
   const map = sitemap();
-  assert.equal(map.length, LANGS.length);
+  assert.equal(map.length, LANGS.length * (1 + SPECIES_PAGES.length));
   for (const entry of map) {
     const langs = Object.keys(entry.alternates?.languages ?? {}).sort();
     assert.deepEqual(langs, [...LANGS.map((l) => l.code), "x-default"].sort());

@@ -124,6 +124,12 @@ export const ur: Dict = {
   "rail.invite": "میرے لیے اتریں",
 
   "sound.mute": "سمندر کی آواز بند کریں",
+  "sound.volume": "آواز کی سطح",
+  "species.depth": "گہرائی",
+  "species.dive": "اس تہہ تک غوطہ لگائیں",
+  "species.back": "فیلڈ گائیڈ پر واپس",
+  "species.also": "اس تہہ کے دیگر جانور",
+  "guide.more": "مزید پڑھیں",
   "sound.unmute": "سمندر کی آواز چالو کریں",
   "sound.hint": "سمندر سننے کے لیے ٹیپ کریں",
 

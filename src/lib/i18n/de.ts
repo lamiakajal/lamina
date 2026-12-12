@@ -124,6 +124,12 @@ export const de: Dict = {
   "rail.invite": "Tauch für mich",
 
   "sound.mute": "Meeresrauschen stummschalten",
+  "sound.volume": "Lautstärke",
+  "species.depth": "Tiefe",
+  "species.dive": "In diese Schicht tauchen",
+  "species.back": "Zurück zum Feldführer",
+  "species.also": "Auch in dieser Schicht",
+  "guide.more": "Mehr lesen",
   "sound.unmute": "Meeresrauschen einschalten",
   "sound.hint": "Tippen, um das Meer zu hören",
 

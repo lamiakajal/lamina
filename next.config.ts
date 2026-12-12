@@ -7,7 +7,10 @@ const config: NextConfig = {
   transpilePackages: ["three"],
   // English lives at "/", so the page itself is the "en" route behind the scenes; "/en" sends people to "/"
   async rewrites() {
-    return [{ source: "/", destination: "/en" }];
+    return [
+      { source: "/", destination: "/en" },
+      { source: "/species/:slug", destination: "/en/species/:slug" },
+    ];
   },
   // the service worker must always be fetched fresh, or updates would never reach people
   async headers() {
@@ -45,7 +48,10 @@ const config: NextConfig = {
     ];
   },
   async redirects() {
-    return [{ source: "/en", destination: "/", permanent: true }];
+    return [
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/species/:slug", destination: "/species/:slug", permanent: true },
+    ];
   },
 };
 

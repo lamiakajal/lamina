@@ -124,6 +124,12 @@ export const bn: Dict = {
   "rail.invite": "আমার হয়ে নামো",
 
   "sound.mute": "সাগরের শব্দ বন্ধ করো",
+  "sound.volume": "শব্দের মাত্রা",
+  "species.depth": "গভীরতা",
+  "species.dive": "এই স্তরে নামুন",
+  "species.back": "ফিল্ড গাইডে ফিরুন",
+  "species.also": "এই স্তরের আরও প্রাণী",
+  "guide.more": "আরও পড়ুন",
   "sound.unmute": "সাগরের শব্দ চালু করো",
   "sound.hint": "সাগরের শব্দ শুনতে ট্যাপ করো",
 

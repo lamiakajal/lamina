@@ -4,6 +4,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { useT, zoneChipKey, zoneKey } from "@/lib/i18n";
 import { useSpeciesText } from "@/lib/i18n/content";
 import { hasCreature } from "@/lib/media";
+import { PAGE_BY_SLUG, slugOf, speciesPath } from "@/lib/speciesPages";
 import { getSeen, getServerSeen, subscribeSeen, toggleSeen } from "@/lib/seen";
 import { LEGENDS, SPECIES_COUNT, ZONES, type Species } from "@/lib/zones";
 import { LaminaMark } from "./LaminaLogo";
@@ -14,9 +15,11 @@ const matches = (s: Species, shown: Species, q: string) =>
   !q || `${s.name} ${shown.name} ${s.latin} ${shown.note}`.toLowerCase().includes(q);
 
 function Card({ s: raw, index, legend, seen }: { s: Species; index: number; legend?: boolean; seen: boolean }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const tr = useSpeciesText();
   const s = tr(raw);
+  const slug = slugOf(raw);
+  const hasPage = !legend && PAGE_BY_SLUG.has(slug);
   return (
     <li>
       <Reveal delay={(index % 3) * 80} className="glass relative h-full p-4">
@@ -43,6 +46,15 @@ function Card({ s: raw, index, legend, seen }: { s: Species; index: number; lege
         <h4 className={`${legend ? "mt-1" : "mt-4"} text-lg font-medium text-pearl`}>{s.name}</h4>
         <p className="font-display text-base italic text-aqua/90">{s.latin}</p>
         <p className="mt-2 text-sm leading-relaxed text-pearl/85">{s.note}</p>
+        {hasPage && (
+          <a
+            href={speciesPath(lang, slug)}
+            hrefLang={lang}
+            className="mt-3 inline-block font-mono text-[0.68rem] uppercase tracking-[0.16em] text-aqua underline-offset-4 hover:underline"
+          >
+            {t("guide.more")}
+          </a>
+        )}
       </Reveal>
     </li>
   );

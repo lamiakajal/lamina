@@ -124,6 +124,12 @@ export const it: Dict = {
   "rail.invite": "Scendi per me",
 
   "sound.mute": "Disattiva il suono dell'oceano",
+  "sound.volume": "Volume",
+  "species.depth": "Profondità",
+  "species.dive": "Immergiti in questo strato",
+  "species.back": "Torna alla guida",
+  "species.also": "Anche in questo strato",
+  "guide.more": "Scopri di più",
   "sound.unmute": "Attiva il suono dell'oceano",
   "sound.hint": "Tocca per sentire l'oceano",
 

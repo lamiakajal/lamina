@@ -124,6 +124,12 @@ export const zh: Dict = {
   "rail.invite": "带我下潜",
 
   "sound.mute": "关闭海洋声音",
+  "sound.volume": "音量",
+  "species.depth": "深度",
+  "species.dive": "下潜到这一层",
+  "species.back": "返回图鉴",
+  "species.also": "这一层的其他动物",
+  "guide.more": "了解更多",
   "sound.unmute": "开启海洋声音",
   "sound.hint": "点按聆听海洋",
 

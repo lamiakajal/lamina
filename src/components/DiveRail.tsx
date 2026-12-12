@@ -5,6 +5,7 @@ import { useT } from "@/lib/i18n";
 import { sonar } from "@/lib/sound";
 import SoundToggle from "./SoundToggle";
 import SubmarineToggle from "./SubmarineToggle";
+import VolumeControl from "./VolumeControl";
 
 /**
  * Our own scroll bar down the right edge: a glowing bead that rides a thin line as you
@@ -189,6 +190,7 @@ export default function DiveRail() {
       </div>
 
       <SubmarineToggle className={`${btn} glow-text`} />
+      <VolumeControl className={`${btn} glow-text`} />
       <SoundToggle className={`${btn} glow-text`} />
     </div>
   );

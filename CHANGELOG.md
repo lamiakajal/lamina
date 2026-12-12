@@ -5,6 +5,8 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- The sound starts quieter, and a small button on the right edge opens a volume slider. The level is remembered. (On iPhones the system volume buttons still do the work for the music.)
+- A page for every real animal in the field guide, in all seven languages (about 600 pages): its picture, name, Latin name, layer, depth and note, links to the other animals of that layer, and its own title, description, link preview, `hreflang` links and sitemap entries. Field guide cards link to them with "Read more". English is at `/species/<name>`, the others at `/<code>/species/<name>`.
 - 39 automatic tests (`npm test`, also run on every push): the sign-up form rules, that every language has every word and every `{slot}`, that every animal and zone story is translated, that every picture, video and music file the site names really exists, and the titles, descriptions and sitemap of all seven languages.
 - Safe default security headers on every page (the site may be framed by lamiakajal.com only, the admin pages never; see `docs/EMBED.md`), and Dependabot for weekly update pull requests.
 - Sound layers over the music, made live: bubbles and a wash of waves near the surface, far-off whale song in the dim water, a deep pressure rumble that grows below 2,000 m, and metal groans in the abyss. In submarine mode there is an engine hum, a soft sonar ping now and then, and a camera shutter. The volumes are in one small table at the bottom of `src/lib/sound.ts`.

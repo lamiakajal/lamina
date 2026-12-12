@@ -124,6 +124,12 @@ export const ar: Dict = {
   "rail.invite": "اغطس عني",
 
   "sound.mute": "كتم صوت المحيط",
+  "sound.volume": "مستوى الصوت",
+  "species.depth": "العمق",
+  "species.dive": "اغطس إلى هذه الطبقة",
+  "species.back": "العودة إلى الدليل الميداني",
+  "species.also": "في هذه الطبقة أيضًا",
+  "guide.more": "اقرأ المزيد",
   "sound.unmute": "تشغيل صوت المحيط",
   "sound.hint": "المس لتسمع المحيط",
 

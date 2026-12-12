@@ -124,6 +124,12 @@ export const en = {
   "rail.invite": "Dive for me",
 
   "sound.mute": "Mute the ocean sound",
+  "sound.volume": "Volume",
+  "species.depth": "Depth",
+  "species.dive": "Dive to this layer",
+  "species.back": "Back to the field guide",
+  "species.also": "Also in this layer",
+  "guide.more": "Read more",
   "sound.unmute": "Turn the ocean sound on",
   "sound.hint": "Tap to hear the ocean",
 

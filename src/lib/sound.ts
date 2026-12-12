@@ -13,6 +13,12 @@ import { getSub } from "./sub";
  */
 
 const KEY = "lamina-sound";
+const VOL_KEY = "lamina-volume";
+// The sound starts fairly quiet on purpose. The visitor can raise or lower it with the volume control,
+// and the choice is remembered. The slider is 0 to 1, and a curve makes the middle feel like the middle.
+export const DEFAULT_VOLUME = 0.55;
+let volume = DEFAULT_VOLUME;
+const curve = (v: number) => v * v;
 const TRACKS = 5;
 const LOUD = 0.8;
 
@@ -25,10 +31,10 @@ let level: number[] = [];
 
 // the little bits of state the speaker button needs
 const listeners = new Set<() => void>();
-let snapshot = { enabled: true, running: false };
+let snapshot = { enabled: true, running: false, volume: DEFAULT_VOLUME };
 function publish() {
-  const next = { enabled, running: unlocked && enabled };
-  if (next.enabled !== snapshot.enabled || next.running !== snapshot.running) {
+  const next = { enabled, running: unlocked && enabled, volume };
+  if (next.enabled !== snapshot.enabled || next.running !== snapshot.running || next.volume !== snapshot.volume) {
     snapshot = next;
     listeners.forEach((l) => l());
   }
@@ -38,7 +44,7 @@ export function subscribe(l: () => void): () => void {
   return () => listeners.delete(l);
 }
 export const getSnapshot = () => snapshot;
-const serverSnapshot = { enabled: true, running: false };
+const serverSnapshot = { enabled: true, running: false, volume: DEFAULT_VOLUME };
 export const getServerSnapshot = () => serverSnapshot;
 
 // how loud each loop should be at this depth: a soft overlap between neighbours
@@ -94,7 +100,7 @@ function mix() {
     const goal = live ? want[i] : 0;
     level[i] += (goal - level[i]) * 0.18;
     if (Math.abs(goal - level[i]) < 0.004) level[i] = goal;
-    a.volume = Math.min(1, Math.max(0, level[i] * LOUD));
+    a.volume = Math.min(1, Math.max(0, level[i] * LOUD * curve(volume)));
     const audible = goal > 0.001 || level[i] > 0.004;
     if (audible && a.paused) a.play().catch(() => {});
     else if (!audible && !a.paused) a.pause();
@@ -117,7 +123,7 @@ function buildFx() {
     return;
   }
   fx = ctx.createGain();
-  fx.gain.value = 0.9;
+  fx.gain.value = 0.9 * curve(volume);
   fx.connect(ctx.destination);
   const len = Math.floor(ctx.sampleRate * 2);
   noise = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -141,6 +147,17 @@ export function unlock() {
   publish();
 }
 
+/** Sets how loud everything is, from 0 to 1, and remembers it. */
+export function setVolume(v: number) {
+  volume = Math.min(1, Math.max(0, Number.isFinite(v) ? v : DEFAULT_VOLUME));
+  try {
+    localStorage.setItem(VOL_KEY, String(volume));
+  } catch {}
+  if (fx && ctx) fx.gain.setTargetAtTime(0.9 * curve(volume), ctx.currentTime, 0.05);
+  mix();
+  publish();
+}
+
 export function setEnabled(on: boolean) {
   enabled = on;
   try {
@@ -160,6 +177,10 @@ export function initSound() {
   } catch {
     enabled = true;
   }
+  try {
+    const saved = parseFloat(localStorage.getItem(VOL_KEY) ?? "");
+    if (Number.isFinite(saved)) volume = Math.min(1, Math.max(0, saved));
+  } catch {}
   make();
   const wake = () => {
     if (!enabled) return;
