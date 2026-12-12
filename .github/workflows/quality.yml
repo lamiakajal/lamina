@@ -24,7 +24,7 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://lamina-lamiakajal.vercel.app
       - name: Lighthouse
         run: npx --yes @lhci/cli@0.14.0 autorun --config=lighthouserc.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lighthouse-report
