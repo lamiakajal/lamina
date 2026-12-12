@@ -5,6 +5,7 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- Real 3D models: any `.glb` file listed in `src/lib/models.json` swims through its zone, with its own animation if it has one. The list is empty for now, so nothing changes until a model is added. A missing or broken file draws nothing and never breaks the scene. See `docs/MODELS.md`.
 - A live card in the Sunlight zone with the real sea surface temperature and wave height in the North Atlantic right now, next to the fact that the deep stays near 2 °C. Data from Open-Meteo's marine model (Copernicus Marine, ECMWF), fetched by the site's own `/api/ocean` and kept for 30 minutes. If it cannot be reached the card hides.
 - Private sign-up list at `/admin`: a table of everyone who joined, newest first, with search. Sign in with Google or with an email and password; only the emails in `ADMIN_EMAILS` get in. Hidden from search engines and never cached by the service worker. Setup is in `docs/ADMIN.md`.
 - Installable app (PWA): the site can be added to a phone's home screen or a computer's app list. It has its own icons, opens full screen, keeps its built files for fast return visits and shows an offline page when a page was never saved. Videos and the sign-up form always use the network.

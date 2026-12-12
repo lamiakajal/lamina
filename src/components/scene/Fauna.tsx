@@ -3,10 +3,12 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFrame } from "@react-three/fiber";
 import { hasCreature } from "@/lib/media";
+import { MODELS } from "@/lib/models";
 import { SPECIES } from "@/lib/species";
 import { store } from "@/lib/store";
 import { Angler, Gulper, Jellies, Manta, School } from "./creatures";
 import type { FishShape } from "./geometry";
+import { GlbSchool, ModelGuard } from "./glb";
 import { SpriteSchool } from "./sprites";
 
 const SARDINE: FishShape = { H: 0.2, W: 0.12, tail: 0.62, dorsal: 0.06, eye: 0.04, back: "#2f6a85", belly: "#e1e9ec" };
@@ -180,6 +182,17 @@ export default function Fauna({ low }: { low: boolean }) {
             <SpriteSchool {...sp} count={sp.count > 3 ? n(sp.count) : sp.count} seed={sp.seed ?? sp.file.length * 7} />
           </Later>
         </Suspense>
+      ))}
+
+      {/* real 3D models, only the ones listed in src/lib/models.json */}
+      {MODELS.filter((m) => on(m.zone)).map((m, i) => (
+        <ModelGuard key={`${m.file}-${m.zone}`}>
+          <Suspense fallback={null}>
+            <Later ms={400 + i * 150}>
+              <GlbSchool {...m} count={m.count && m.count > 3 ? n(m.count) : m.count} />
+            </Later>
+          </Suspense>
+        </ModelGuard>
       ))}
     </>
   );
