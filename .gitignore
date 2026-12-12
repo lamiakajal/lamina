@@ -19,3 +19,4 @@ npm-debug.log*
 
 # raw generated media, processed by `npm run media`
 media-src
+.lighthouseci
