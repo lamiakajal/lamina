@@ -22,8 +22,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  // never touch the sign-up API, big videos or range requests (audio and video seeking)
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/video/") || req.headers.has("range")) return;
+  // never touch the admin pages, the sign-up and login APIs, big videos or range requests (audio and video seeking)
+  if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/") || url.pathname.startsWith("/video/") || req.headers.has("range")) return;
 
   // pages: network first, then the last copy, then the offline page
   if (req.mode === "navigate") {

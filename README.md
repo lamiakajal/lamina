@@ -152,6 +152,8 @@ Open http://localhost:3000.
 | --- | --- |
 | `MONGODB_URI` | Optional. Connection string for saving sign-ups. Without it the form runs in demo mode and stores nothing. |
 | `NEXT_PUBLIC_SITE_URL` | Public URL, used for canonical links, the sitemap and social previews. |
+| `ADMIN_EMAILS`, `ADMIN_PASSWORD`, `AUTH_SECRET` | Optional. Turn on the private sign-up list at `/admin`. See [docs/ADMIN.md](docs/ADMIN.md). |
+| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Optional. Adds "Continue with Google" to the admin login. |
 
 ## Media pipeline
 
