@@ -58,8 +58,15 @@ Scroll and the camera sinks. The light fades, the water calms, the pressure clim
 - **Live depth HUD.** Depth in metres, pressure in atmospheres and the current zone, written straight to the DOM so scrolling never triggers a React re-render.
 - **Custom dive rail.** A slim scroll rail with a bead that tracks depth, a back-to-top button and an auto-dive button that glides to the bottom.
 - **Preloader.** A water-rise animation that runs on the compositor, so it stays smooth while the page loads.
+- **Seven languages.** English, Bengali, Chinese, Arabic, Urdu, Italian and German. Each has its own address (`/`, `/bn`, `/zh`, `/ar`, `/ur`, `/it`, `/de`), is built in that language, and carries a translated title, description, `hreflang` links and sitemap entry. Arabic and Urdu read right to left.
+- **Tap, learn, collect.** Tap an animal in the water for its name and a note. The field guide has search, layer filters and a "seen" mark. A quiz tests what you met, and "Share my dive" draws a picture of your deepest point.
+- **Submarine mode.** Climb into a small submarine: the sea goes dark, you steer left and right, and a lamp with a battery lights a pool of water. Photograph an animal in the light to log it in the field guide.
+- **Live sea card.** The Sunlight zone shows the real sea surface temperature and wave height in the North Atlantic right now.
+- **Installable.** A web manifest, icons and a service worker let it be added to a home screen, with an offline page.
 - **Join form.** A short sign-up form backed by MongoDB, with demo mode when no database is configured.
 - **Made to be found.** Metadata, Open Graph and Twitter images, JSON-LD, sitemap, robots and a web manifest.
+- **Private sign-up list.** `/admin` lists sign-ups with search, behind Google or password sign-in. See [docs/ADMIN.md](docs/ADMIN.md).
+- **Real 3D models, when you have them.** Any `.glb` listed in `src/lib/models.json` swims through its zone. See [docs/MODELS.md](docs/MODELS.md).
 
 ## The five zones
 
@@ -112,7 +119,8 @@ Everything revolves around one idea: **scroll position becomes a depth number**,
 - **Video layers.** A table maps each clip to an opacity curve over depth. A clip only plays while it is visible, the first few preload and the rest are fetched one at a time after the page settles. Reduced motion and data saver switch them off.
 - **Animals.** `species.ts` describes every school: image, count, size, speed and zone. `SpriteSchool` draws each one as instanced billboards. Swimmers turn around and bend their tail in a small shader, jellies pulse, and stalked animals drift slowly. If an image is missing, a version drawn in code takes over.
 - **Cursor game.** `PointerLayer` collects pointer and touch input. `Followers` simulates a school in camera space so it works at any depth, and handles pellets, eating and turning.
-- **Sound.** `lib/sound.ts` builds every sound with oscillators, filtered noise, a generated reverb and an echo. Each zone has its own mood: a pad and a slow bell melody. The sound state is a tiny external store consumed with `useSyncExternalStore`.
+- **Sound.** Five MP3 loops play through plain audio elements and crossfade by depth. On top of them `lib/sound.ts` makes live layers with Web Audio: bubbles and waves near the surface, far-off whale song, a deep rumble, metal groans, and an engine hum, pings and shutter in submarine mode. The sound state is a tiny external store consumed with `useSyncExternalStore`.
+- **Languages.** A small custom system (`lib/i18n`), no library. The address picks the language, the server renders it, and switching swaps the words and the address without reloading the scene.
 - **Fallbacks.** No WebGL, reduced motion or data saver? The content still works and the heavy extras switch off.
 
 ## Project structure
@@ -171,7 +179,9 @@ The script resizes images to WebP, copies the videos and writes `src/lib/media.g
 - Videos only play while visible, and are skipped with the data saver or reduced-motion settings.
 - Touch works: dragging moves the school, tapping drops food.
 - Text carries a thin outline and glow so it stays readable over any water video.
-- Keyboard focus is visible, and the sound toggle and dive rail are real buttons.
+- Keyboard focus is visible. There is a skip link, the dive rail answers to arrow keys, Page Up/Down, Home and End, and screen readers hear each new ocean layer.
+- A Lighthouse check runs on every push (`.github/workflows/quality.yml`).
+- Page views are counted with Vercel Web Analytics: no cookies, no personal data.
 - A device without WebGL still gets all of the content.
 
 Heavy 3D on a very old phone can still be slow. Real hardware is the thing to test.
@@ -198,8 +208,12 @@ The site is deployed on Vercel. Import the repo, set `NEXT_PUBLIC_SITE_URL` (and
 - [x] Cut-out animals and layered video water
 - [x] Ambient sound that changes with depth
 - [x] Field guide of 85 species and four legends
+- [x] Seven languages with their own addresses
+- [x] Quiz, share picture, submarine mode, live sea data
+- [x] Installable app, accessibility pass, sign-up list
+- [x] Performance pass on low-end phones
+- [ ] Real 3D models for the headline animals
 - [ ] Per-species pages
-- [ ] Performance pass on low-end phones
 
 ## Contributing
 
@@ -209,6 +223,7 @@ Bug reports and suggestions are welcome. Please read [CONTRIBUTING.md](CONTRIBUT
 
 - Depth and pressure figures are rounded. For real data see [NOAA Ocean Exploration](https://oceanexplorer.noaa.gov).
 - Marine imagery and video loops are AI-generated illustrations of real species and places.
+- Live sea data from [Open-Meteo](https://open-meteo.com/) (Copernicus Marine, ECMWF).
 - Fonts are open source under the SIL Open Font License.
 
 ## Author
