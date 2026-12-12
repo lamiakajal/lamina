@@ -5,6 +5,7 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- A Content-Security-Policy in report-only mode (it only lists what it would block, and blocks nothing). `docs/CSP.md` explains how to check it and turn it on.
 - The sound starts quieter, and a small button on the right edge opens a volume slider. The level is remembered. (On iPhones the system volume buttons still do the work for the music.)
 - A page for every real animal in the field guide, in all seven languages (about 600 pages): its picture, name, Latin name, layer, depth and note, links to the other animals of that layer, and its own title, description, link preview, `hreflang` links and sitemap entries. Field guide cards link to them with "Read more". English is at `/species/<name>`, the others at `/<code>/species/<name>`.
 - 39 automatic tests (`npm test`, also run on every push): the sign-up form rules, that every language has every word and every `{slot}`, that every animal and zone story is translated, that every picture, video and music file the site names really exists, and the titles, descriptions and sitemap of all seven languages.
