@@ -106,6 +106,11 @@ export const en = {
   "sub.dark": "The lamp is off",
   "sub.low": "Battery low, let it recharge",
   "sub.help": "Arrow keys or A and D steer, L is the lamp, C is the camera. Keep scrolling to dive.",
+  "live.title": "Right now in the North Atlantic",
+  "live.temp": "Surface water",
+  "live.wave": "Wave height",
+  "live.deep": "Below 4,000 m the water stays near 2 °C, all year round.",
+  "live.source": "Live data:",
   "hud.goto": "Go to {name}",
 
   "pointer.fed": "Fish fed · {n}",

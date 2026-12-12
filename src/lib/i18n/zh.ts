@@ -106,6 +106,11 @@ export const zh: Dict = {
   "sub.dark": "灯已关闭",
   "sub.low": "电量不足，请让它充电",
   "sub.help": "方向键或 A、D 转向，L 开关灯，C 拍照。继续滚动即可下潜。",
+  "live.title": "此刻的北大西洋",
+  "live.temp": "表层海水",
+  "live.wave": "浪高",
+  "live.deep": "4,000 米以下的海水常年保持在 2 °C 左右。",
+  "live.source": "实时数据：",
   "hud.goto": "前往{name}",
 
   "pointer.fed": "已喂鱼 · {n}",

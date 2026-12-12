@@ -106,6 +106,11 @@ export const it: Dict = {
   "sub.dark": "Il faro è spento",
   "sub.low": "Batteria scarica, lascia che si ricarichi",
   "sub.help": "Frecce o A e D per guidare, L accende il faro, C scatta. Continua a scorrere per scendere.",
+  "live.title": "In questo momento nell'Atlantico settentrionale",
+  "live.temp": "Acqua in superficie",
+  "live.wave": "Altezza delle onde",
+  "live.deep": "Sotto i 4.000 m l'acqua resta intorno ai 2 °C tutto l'anno.",
+  "live.source": "Dati in tempo reale:",
   "hud.goto": "Vai a {name}",
 
   "pointer.fed": "Pesci nutriti · {n}",

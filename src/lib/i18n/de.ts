@@ -106,6 +106,11 @@ export const de: Dict = {
   "sub.dark": "Die Lampe ist aus",
   "sub.low": "Akku schwach, lass ihn laden",
   "sub.help": "Pfeiltasten oder A und D steuern, L ist die Lampe, C die Kamera. Scrolle weiter, um zu tauchen.",
+  "live.title": "Gerade jetzt im Nordatlantik",
+  "live.temp": "Oberflächenwasser",
+  "live.wave": "Wellenhöhe",
+  "live.deep": "Unter 4.000 m bleibt das Wasser das ganze Jahr bei etwa 2 °C.",
+  "live.source": "Live-Daten:",
   "hud.goto": "Zu {name}",
 
   "pointer.fed": "Gefütterte Fische · {n}",

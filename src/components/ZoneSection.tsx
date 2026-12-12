@@ -3,6 +3,7 @@
 import { useT } from "@/lib/i18n";
 import { useSpeciesText, useZoneText } from "@/lib/i18n/content";
 import type { Zone } from "@/lib/zones";
+import LiveSea from "./LiveSea";
 import Reveal from "./Reveal";
 import WaveDivider from "./WaveDivider";
 
@@ -65,6 +66,8 @@ export default function ZoneSection({ zone: base, index }: Props) {
         </dl>
 
         <p className="mt-8 border-l-2 border-brass/70 pl-4 text-sm leading-relaxed text-pearl/92">{zone.fact}</p>
+
+        {base.id === "sunlight" && <LiveSea />}
 
         <ul className="mt-8 divide-y divide-pearl/15 border-y border-pearl/15 text-sm">
           {zone.species.slice(0, 3).map((raw) => {
