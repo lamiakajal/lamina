@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
+import { Analytics } from "@vercel/analytics/next";
 import { IBM_Plex_Mono, Instrument_Serif, Manrope } from "next/font/google";
 import "../globals.css";
 import JsonLd from "@/components/JsonLd";
@@ -92,6 +93,8 @@ export default async function RootLayout({ children, params }: Props) {
       <body suppressHydrationWarning className="bg-ink font-sans text-pearl antialiased">
         <JsonLd lang={code} />
         <LangProvider initial={code}>{children}</LangProvider>
+        {/* page views only: no cookies, no personal data, and it does nothing outside Vercel */}
+        <Analytics />
       </body>
     </html>
   );
