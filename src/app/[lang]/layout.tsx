@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { IBM_Plex_Mono, Instrument_Serif, Manrope } from "next/font/google";
 import "../globals.css";
 import JsonLd from "@/components/JsonLd";
+import PwaRegister from "@/components/PwaRegister";
 import { SITE } from "@/lib/site";
 import { LANGS, isLang, pathFor, type LangCode } from "@/lib/i18n/lang";
 import { META } from "@/lib/i18n/meta";
@@ -95,6 +96,7 @@ export default async function RootLayout({ children, params }: Props) {
         <LangProvider initial={code}>{children}</LangProvider>
         {/* page views only: no cookies, no personal data, and it does nothing outside Vercel */}
         <Analytics />
+        <PwaRegister />
       </body>
     </html>
   );

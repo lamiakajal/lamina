@@ -5,6 +5,7 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- Installable app (PWA): the site can be added to a phone's home screen or a computer's app list. It has its own icons, opens full screen, keeps its built files for fast return visits and shows an offline page when a page was never saved. Videos and the sign-up form always use the network.
 - Submarine mode (a button on the right edge, off by default): the sea turns dark and you steer a small yellow submarine left and right with the arrow keys, A and D, or on-screen buttons. A lamp lights a pool of water and drains a battery that recharges while the lamp is off. The camera button (or C) photographs the animal in the light, names it and marks it seen in the field guide. Pressure and photo count are shown. Works in every language.
 - A second GitHub Action (`Quality`) builds the site, opens `/`, `/bn` and `/ar` in a real browser and scores them with Lighthouse. Accessibility and SEO below the set score fail the check; speed and best practices only warn. The full report is kept for a week.
 - Page-view counts with Vercel Web Analytics: no cookies and no personal data. Turn it on under the project's Analytics tab on Vercel.

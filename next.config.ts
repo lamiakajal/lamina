@@ -9,6 +9,18 @@ const config: NextConfig = {
   async rewrites() {
     return [{ source: "/", destination: "/en" }];
   },
+  // the service worker must always be fetched fresh, or updates would never reach people
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [{ source: "/en", destination: "/", permanent: true }];
   },
