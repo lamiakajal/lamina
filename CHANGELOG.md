@@ -5,6 +5,8 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- 39 automatic tests (`npm test`, also run on every push): the sign-up form rules, that every language has every word and every `{slot}`, that every animal and zone story is translated, that every picture, video and music file the site names really exists, and the titles, descriptions and sitemap of all seven languages.
+- Safe default security headers on every page, and Dependabot for weekly update pull requests.
 - Sound layers over the music, made live: bubbles and a wash of waves near the surface, far-off whale song in the dim water, a deep pressure rumble that grows below 2,000 m, and metal groans in the abyss. In submarine mode there is an engine hum, a soft sonar ping now and then, and a camera shutter. The volumes are in one small table at the bottom of `src/lib/sound.ts`.
 - Real 3D models: any `.glb` file listed in `src/lib/models.json` swims through its zone, with its own animation if it has one. The list is empty for now, so nothing changes until a model is added. A missing or broken file draws nothing and never breaks the scene. See `docs/MODELS.md`.
 - A live card in the Sunlight zone with the real sea surface temperature and wave height in the North Atlantic right now, next to the fact that the deep stays near 2 °C. Data from Open-Meteo's marine model (Copernicus Marine, ECMWF), fetched by the site's own `/api/ocean` and kept for 30 minutes. If it cannot be reached the card hides.
