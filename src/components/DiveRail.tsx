@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { sonar } from "@/lib/sound";
 import SoundToggle from "./SoundToggle";
+import SubmarineToggle from "./SubmarineToggle";
 
 /**
  * Our own scroll bar down the right edge: a glowing bead that rides a thin line as you
@@ -187,6 +188,7 @@ export default function DiveRail() {
         </button>
       </div>
 
+      <SubmarineToggle className={`${btn} glow-text`} />
       <SoundToggle className={`${btn} glow-text`} />
     </div>
   );

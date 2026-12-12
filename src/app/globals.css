@@ -282,3 +282,19 @@ textarea:focus-visible {
   --font-mono: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", ui-sans-serif, sans-serif;
 }
 :lang(ar) .font-display, :lang(ur) .font-display { line-height: 1.25; }
+
+/* submarine mode */
+@keyframes sub-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.sub-bob { animation: sub-bob 3.2s ease-in-out infinite; }
+@keyframes sub-flash {
+  from { opacity: 0.85; }
+  to { opacity: 0; }
+}
+.sub-flash { animation: sub-flash 0.4s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .sub-bob { animation: none; }
+  .sub-flash { animation-duration: 0.01s; }
+}

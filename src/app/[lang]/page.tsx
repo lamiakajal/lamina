@@ -14,6 +14,7 @@ import SceneLoader from "@/components/SceneLoader";
 import ScrollDriver from "@/components/ScrollDriver";
 import SkipLink from "@/components/SkipLink";
 import SpeciesIndex from "@/components/SpeciesIndex";
+import Submarine from "@/components/Submarine";
 import Stats from "@/components/Stats";
 import VideoLayers from "@/components/VideoLayers";
 import ZoneSection from "@/components/ZoneSection";
@@ -30,6 +31,7 @@ export default function Home() {
       <VideoLayers />
       <Hud />
       <Milestones />
+      <Submarine />
       <CreatureCard />
       <DiveRail />
       <main id="top" tabIndex={-1} className="relative z-10 outline-none">

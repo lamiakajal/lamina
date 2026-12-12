@@ -1,16 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useT, zoneKey } from "@/lib/i18n";
 import { useSpeciesText } from "@/lib/i18n/content";
 import { markSeen } from "@/lib/seen";
 import { findAt, getPicked, getServerPicked, setPicked, subscribePick } from "@/lib/pick";
-import { LEGENDS, ZONES, type Species } from "@/lib/zones";
+import { BY_FILE } from "@/lib/speciesByFile";
 
 const INTERACTIVE = "a, button, input, textarea, select, label, summary, [role='button']";
 const SHOW_MS = 6500;
-
-type Info = Species & { zoneId: string; legend: boolean };
 
 /** Tap an animal in the water and a small card names it. */
 export default function CreatureCard() {
@@ -18,14 +16,7 @@ export default function CreatureCard() {
   const tr = useSpeciesText();
   const picked = useSyncExternalStore(subscribePick, getPicked, getServerPicked);
 
-  const byFile = useMemo(() => {
-    const map = new Map<string, Info>();
-    for (const z of ZONES) {
-      for (const s of z.species) if (s.file && !map.has(s.file)) map.set(s.file, { ...s, zoneId: z.id, legend: false });
-    }
-    for (const s of LEGENDS) if (s.file) map.set(s.file, { ...s, zoneId: "", legend: true });
-    return map;
-  }, []);
+  const byFile = BY_FILE;
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
