@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n";
 import { findAt, setPicked, type Hit } from "@/lib/pick";
 import { markSeen } from "@/lib/seen";
-import { pop } from "@/lib/sound";
+import { pop, shutter } from "@/lib/sound";
 import { BY_FILE } from "@/lib/speciesByFile";
 import { getServerSub, getSub, subscribeSub } from "@/lib/sub";
 import { depthAt, pressureAt, store } from "@/lib/store";
@@ -75,6 +75,7 @@ function Cockpit() {
       const hit = findAt(nx, ny);
       if (hit && (!best || hit.depth < best.depth)) best = hit;
     }
+    shutter();
     setFlash((n) => n + 1);
     const found = best ? BY_FILE.get((best as Hit).file) : undefined;
     if (best && found) {

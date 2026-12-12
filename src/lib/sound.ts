@@ -1,4 +1,5 @@
 import { store } from "./store";
+import { getSub } from "./sub";
 
 /**
  * The ocean's sound. The music is five ready-made loops in /public/audio, one per
@@ -173,7 +174,10 @@ export function initSound() {
     mix();
   });
   // follows the scroll, and quietly restarts anything the system paused on its own
-  window.setInterval(mix, 100);
+  window.setInterval(() => {
+    mix();
+    ambience();
+  }, 100);
   publish();
 }
 
@@ -265,4 +269,181 @@ export function rise(seconds = 2.8) {
 export function whoosh() {
   if (!running()) return;
   sweep(2200, 260, 1.2, 0.28, "bandpass", 0.8);
+}
+
+/* ---------- sound layers on top of the music ---------- */
+// Everything below is made live and sits quietly under the loops. The numbers are the volumes:
+// raise or lower them here if a layer is too loud or too shy.
+const LAYER = { bubbles: 0.05, wash: 0.05, whale: 0.07, creak: 0.09, rumble: 0.2, hum: 0.05, ping: 0.05 };
+
+const smooth = (a: number, b: number, x: number) => {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+
+let rumbleGain: GainNode | null = null;
+let humGain: GainNode | null = null;
+let echoBus: GainNode | null = null;
+
+// a long soft echo that the whale calls and creaks are sent through
+function buildLayers() {
+  if (!ctx || !fx || !noise || rumbleGain) return;
+  const t = ctx.currentTime;
+
+  // the pressure of the deep: very low filtered noise that grows with depth
+  const src = ctx.createBufferSource();
+  src.buffer = noise;
+  src.loop = true;
+  const low = ctx.createBiquadFilter();
+  low.type = "lowpass";
+  low.frequency.value = 85;
+  rumbleGain = ctx.createGain();
+  rumbleGain.gain.value = 0;
+  src.connect(low).connect(rumbleGain).connect(fx);
+  src.start(t, Math.random());
+
+  // the submarine's engine: two low tones with a slow wobble
+  humGain = ctx.createGain();
+  humGain.gain.value = 0;
+  const tone = ctx.createBiquadFilter();
+  tone.type = "lowpass";
+  tone.frequency.value = 170;
+  tone.connect(humGain).connect(fx);
+  for (const [type, f] of [["sine", 52], ["triangle", 78.5]] as const) {
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = f;
+    o.connect(tone);
+    o.start(t);
+  }
+  const wobble = ctx.createOscillator();
+  wobble.frequency.value = 0.35;
+  const depth = ctx.createGain();
+  depth.gain.value = 0.012;
+  wobble.connect(depth).connect(humGain.gain);
+  wobble.start(t);
+
+  // the echo bus
+  echoBus = ctx.createGain();
+  const delay = ctx.createDelay(2);
+  delay.delayTime.value = 0.62;
+  const fb = ctx.createGain();
+  fb.gain.value = 0.42;
+  const damp = ctx.createBiquadFilter();
+  damp.type = "lowpass";
+  damp.frequency.value = 700;
+  echoBus.connect(delay);
+  delay.connect(damp).connect(fb).connect(delay);
+  damp.connect(fx);
+}
+
+/** A slow whale song, far away: a few long glides with a little vibrato. */
+function whale() {
+  if (!ctx || !fx || !echoBus) return;
+  const t0 = ctx.currentTime;
+  const notes = 2 + Math.floor(Math.random() * 3);
+  let at = t0;
+  for (let i = 0; i < notes; i++) {
+    const base = 140 + Math.random() * 120;
+    const len = 2.2 + Math.random() * 1.8;
+    const o = ctx.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(base, at);
+    o.frequency.exponentialRampToValueAtTime(base * (1.3 + Math.random() * 0.7), at + len * 0.55);
+    o.frequency.exponentialRampToValueAtTime(base * (0.8 + Math.random() * 0.3), at + len);
+    const vib = ctx.createOscillator();
+    vib.frequency.value = 4 + Math.random() * 2;
+    const vibAmt = ctx.createGain();
+    vibAmt.gain.value = 5;
+    vib.connect(vibAmt).connect(o.frequency);
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 800;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(LAYER.whale, at + len * 0.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    o.connect(lp).connect(g);
+    g.connect(fx);
+    g.connect(echoBus);
+    o.start(at);
+    vib.start(at);
+    o.stop(at + len + 0.1);
+    vib.stop(at + len + 0.1);
+    at += len * 0.85;
+  }
+}
+
+/** The groan of metal and pressure far below. */
+function creak() {
+  if (!ctx || !fx || !echoBus) return;
+  const t = ctx.currentTime;
+  const len = 2 + Math.random() * 2;
+  const o = ctx.createOscillator();
+  o.type = "sawtooth";
+  const f = 60 + Math.random() * 40;
+  o.frequency.setValueAtTime(f, t);
+  o.frequency.exponentialRampToValueAtTime(f * (0.6 + Math.random() * 0.25), t + len);
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.setValueAtTime(260, t);
+  lp.frequency.exponentialRampToValueAtTime(110, t + len);
+  lp.Q.value = 9;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(LAYER.creak, t + len * 0.35);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(lp).connect(g);
+  g.connect(fx);
+  g.connect(echoBus);
+  o.start(t);
+  o.stop(t + len + 0.1);
+}
+
+const nextAt: Record<string, number> = {};
+// true when it is time for this layer's next sound; it then picks a new random wait
+function due(key: string, now: number, minS: number, maxS: number, firstS: number) {
+  if (nextAt[key] === undefined) nextAt[key] = now + firstS * 1000;
+  if (now < nextAt[key]) return false;
+  nextAt[key] = now + (minS + Math.random() * (maxS - minS)) * 1000;
+  return true;
+}
+
+/** Decides, a few times a second, which layers are heard at this depth. */
+function ambience() {
+  if (!ctx) return;
+  const audible = running() && !document.hidden;
+  if (audible) buildLayers();
+  if (!rumbleGain || !humGain) return;
+  const now = performance.now();
+  const t = store.current;
+  const sub = getSub();
+  const when = ctx.currentTime;
+
+  rumbleGain.gain.setTargetAtTime(audible ? LAYER.rumble * smooth(1.8, 4.2, t) : 0, when, 0.5);
+  humGain.gain.setTargetAtTime(audible && sub ? LAYER.hum : 0, when, 0.6);
+  if (!audible) return;
+
+  if (t < 1.3 && due("bubbles", now, 0.8, 2.6, 1)) bubble(LAYER.bubbles);
+  if (t < 1.2 && due("wash", now, 6, 11, 3)) sweep(300, 900, 5, LAYER.wash, "bandpass", 0.7);
+  if (t > 0.9 && t < 3.4 && due("whale", now, 24, 48, 9)) whale();
+  if (t > 2.5 && due("creak", now, 14, 30, 7)) creak();
+  if (sub && due("ping", now, 7, 11, 2)) blip(1250, 1210, 0.8, LAYER.ping, 1.4, echoBus ?? undefined);
+}
+
+/** The camera in the submarine. */
+export function shutter() {
+  if (!running() || !ctx || !fx || !noise) return;
+  const t = ctx.currentTime;
+  const s = ctx.createBufferSource();
+  s.buffer = noise;
+  const hp = ctx.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.value = 1800;
+  const g = ctx.createGain();
+  env(g, t, 0.004, 0.3, 0.07);
+  s.connect(hp).connect(g).connect(fx);
+  s.start(t, Math.random());
+  s.stop(t + 0.15);
+  blip(2200, 900, 0.04, 0.08, 0.09);
 }
