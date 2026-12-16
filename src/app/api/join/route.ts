@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/mongodb";
+import { langOrDefault, sendWelcome } from "@/lib/mail";
 import { validateJoin } from "@/lib/validate";
 import { Signup } from "@/models/Signup";
 
@@ -45,11 +46,14 @@ export async function POST(req: Request) {
     if (!conn) return NextResponse.json({ ok: true, stored: false });
 
     const { name, email, role, message } = result.data;
-    await Signup.findOneAndUpdate(
+    // new:false hands back the old document, so null means this email is new
+    const before = await Signup.findOneAndUpdate(
       { email },
       { $set: { name, role, message }, $setOnInsert: { createdAt: new Date() } },
-      { upsert: true },
+      { upsert: true, new: false },
     );
+    // only first-time sign-ups get the email, so re-submitting never spams anyone
+    if (!before) await sendWelcome(email, name, langOrDefault((body as { lang?: unknown }).lang));
     return NextResponse.json({ ok: true, stored: true });
   } catch (err) {
     console.error("[join] could not save signup", err instanceof Error ? err.message : err);

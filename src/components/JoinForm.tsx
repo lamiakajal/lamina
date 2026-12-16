@@ -10,7 +10,7 @@ const field =
   "w-full rounded-none border-0 border-b border-pearl/30 bg-transparent px-0 py-3 text-pearl outline-none placeholder:text-pearl/60 transition-colors duration-300 hover:border-pearl/60 focus:outline-none";
 
 export default function JoinForm() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -32,6 +32,7 @@ export default function JoinForm() {
           message: data.get("message"),
           company: data.get("company"),
           consent: data.get("consent") === "on",
+          lang,
         }),
       });
       const json = (await res.json()) as { ok: boolean; stored?: boolean; errors?: Record<string, string> };
