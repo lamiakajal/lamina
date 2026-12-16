@@ -60,14 +60,14 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
       description,
       locale: og,
       alternateLocale: LANGS.filter((l) => l.code !== lang).map((l) => l.og),
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: SITE.title }],
+      images: [{ url: `/og/${lang}.jpg`, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
       creator: SITE.author.handle,
-      images: ["/twitter-image"],
+      images: [`/og/${lang}.jpg`],
     },
     robots: {
       index: true,

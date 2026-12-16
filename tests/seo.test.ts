@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import sitemap from "../src/app/sitemap";
 import { LANGS, pathFor } from "../src/lib/i18n/lang";
@@ -24,5 +26,13 @@ test("the sitemap lists every language and each lists all the others", () => {
   for (const entry of map) {
     const langs = Object.keys(entry.alternates?.languages ?? {}).sort();
     assert.deepEqual(langs, [...LANGS.map((l) => l.code), "x-default"].sort());
+  }
+});
+
+test("every language has its own link-preview picture, light enough for chat apps", () => {
+  for (const l of LANGS) {
+    const file = join(process.cwd(), "public", "og", `${l.code}.jpg`);
+    assert.ok(existsSync(file), `${l.code}.jpg is missing`);
+    assert.ok(statSync(file).size < 300 * 1024, `${l.code}.jpg is over 300 KB`);
   }
 });

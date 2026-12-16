@@ -5,6 +5,7 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- Link previews in every language: sharing the site on WhatsApp, Facebook, X or Telegram shows a picture with the credit line and tagline in the page's own language (Bengali, Chinese, Arabic and Urdu included). The pictures are in `public/og`; `scripts/make-og.py` redraws them.
 - Guided dive: a button in the hero glides the page down layer by layer, stops at each for a few seconds with its title and tagline, and can read the story aloud when the device has a voice in the chosen language (never a voice of another language). Pause, skip to the next layer, switch the voice off or stop at any time. Touching the page, scrolling or pressing a key also ends it.
 - Dive log: twelve badges for reaching new depths, meeting animals and legends, a perfect quiz, and using the submarine and its camera. A small card pops up when one is earned, and a new section after the quiz shows them all, earned or still locked. Kept in this browser only, in all seven languages.
 - A Content-Security-Policy in report-only mode (it only lists what it would block, and blocks nothing). `docs/CSP.md` explains how to check it and turn it on.
