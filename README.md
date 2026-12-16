@@ -181,7 +181,7 @@ The script resizes images to WebP, copies the videos and writes `src/lib/media.g
 - Text carries a thin outline and glow so it stays readable over any water video.
 - Keyboard focus is visible. There is a skip link, the dive rail answers to arrow keys, Page Up/Down, Home and End, and screen readers hear each new ocean layer.
 - A Lighthouse check runs on every push (`.github/workflows/quality.yml`).
-- Page views are counted with Vercel Web Analytics: no cookies, no personal data.
+- Page views are counted with Vercel Web Analytics, and real-world speed is measured with Vercel Speed Insights: no cookies, no personal data.
 - A device without WebGL still gets all of the content.
 
 Heavy 3D on a very old phone can still be slow. Real hardware is the thing to test.

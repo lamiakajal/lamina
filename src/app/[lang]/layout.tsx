@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { IBM_Plex_Mono, Instrument_Serif, Manrope } from "next/font/google";
 import "../globals.css";
 import JsonLd from "@/components/JsonLd";
@@ -96,6 +97,8 @@ export default async function RootLayout({ children, params }: Props) {
         <LangProvider initial={code}>{children}</LangProvider>
         {/* page views only: no cookies, no personal data, and it does nothing outside Vercel */}
         <Analytics />
+        {/* how fast the page really feels on visitors' phones: loading, layout jumps and tap delay, no personal data */}
+        <SpeedInsights />
         <PwaRegister />
       </body>
     </html>
