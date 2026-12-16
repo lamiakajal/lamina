@@ -5,6 +5,7 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- Performance setting: a small lightning button next to the language button chooses Automatic, Light (fewer animals and particles, small videos) or Full. Phones that can handle it can now ask for Full. If the page runs slowly for several seconds the site offers Light once. The choice is kept in this browser and applies at once, no reload.
 - Vercel Speed Insights: real loading speed, layout shifts and tap delay measured on visitors' own devices, with no cookies or personal data. Turn it on under the project's Speed Insights tab on Vercel.
 - Link previews in every language: sharing the site on WhatsApp, Facebook, X or Telegram shows a picture with the credit line and tagline in the page's own language (Bengali, Chinese, Arabic and Urdu included). The pictures are in `public/og`; `scripts/make-og.py` redraws them.
 - Guided dive: a button in the hero glides the page down layer by layer, stops at each for a few seconds with its title and tagline, and can read the story aloud when the device has a voice in the chosen language (never a voice of another language). Pause, skip to the next layer, switch the voice off or stop at any time. Touching the page, scrolling or pressing a key also ends it.

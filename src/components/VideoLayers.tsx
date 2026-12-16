@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { isLowEnd } from "@/lib/device";
+import { useLowPower } from "@/lib/power";
 import { hasVideo } from "@/lib/media";
 import { store } from "@/lib/store";
 
@@ -59,12 +59,11 @@ const FIRST = 4;
 export default function VideoLayers() {
   const refs = useRef<(HTMLVideoElement | null)[]>([]);
   const [allowed, setAllowed] = useState(false);
-  const [small, setSmall] = useState(false); // phones and weaker devices get the smaller copies
+  const small = useLowPower(); // phones, weaker devices and the "light" choice get the smaller copies
 
   // skip the heavy loops when someone has asked their browser to save data
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    setSmall(isLowEnd());
     setAllowed(!conn?.saveData);
   }, []);
 
@@ -73,7 +72,7 @@ export default function VideoLayers() {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const playing: boolean[] = [];
 
-    const low = isLowEnd();
+    const low = small;
     const last: number[] = [];
     let raf = 0;
     let lastT = -1;
@@ -115,7 +114,7 @@ export default function VideoLayers() {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [allowed]);
+  }, [allowed, small]);
 
   // with this many loops, fetch the deep ones one at a time once the page has settled
   useEffect(() => {

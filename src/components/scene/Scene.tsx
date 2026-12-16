@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { glowU, isLowEnd, snowU } from "./fx";
+import { useLowPower } from "@/lib/power";
+import { glowU, snowU } from "./fx";
 import { Particles, Rays, Rig, Surface } from "./environment";
 import Fauna from "./Fauna";
 import Followers from "./Followers";
@@ -39,7 +40,7 @@ function Governor({ max, min }: { max: number; min: number }) {
 }
 
 export default function Scene() {
-  const low = useMemo(() => isLowEnd(), []);
+  const low = useLowPower();
   const n = (full: number) => (low ? Math.ceil(full / 2) : full);
   const maxDpr = low ? 1.25 : 1.5;
 

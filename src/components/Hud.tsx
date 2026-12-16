@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useT, zoneKey } from "@/lib/i18n";
 import LaminaLogo from "./LaminaLogo";
 import LanguageSwitcher from "./LanguageSwitcher";
+import PowerSwitcher from "./PowerSwitcher";
 import { depthAt, pressureAt, store, zoneIndexAt } from "@/lib/store";
 import { wavePath } from "@/lib/wave";
 import { ZONES } from "@/lib/zones";
@@ -55,6 +56,7 @@ export default function Hud() {
           <LaminaLogo size={26} className="glow-text sm:[&_svg]:h-[30px] sm:[&_svg]:w-[30px]" />
         </a>
         <LanguageSwitcher />
+        <PowerSwitcher />
       </div>
 
       {/* screen readers hear the layer change, not the depth counter */}
