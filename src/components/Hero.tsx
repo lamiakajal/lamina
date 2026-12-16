@@ -2,6 +2,7 @@
 
 import { useT } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
+import { setTour } from "@/lib/tour";
 import WaveMark from "./WaveMark";
 
 export default function Hero() {
@@ -24,6 +25,16 @@ export default function Hero() {
             {t("hero.begin")}
             <span aria-hidden className="transition group-hover:translate-y-0.5">↓</span>
           </a>
+          <button
+            type="button"
+            onClick={() => setTour(true)}
+            className="inline-flex items-center gap-3 rounded-full border border-aqua/80 bg-aqua/10 px-6 py-3 text-sm tracking-wide text-aqua backdrop-blur-sm transition hover:bg-aqua/20 hover:shadow-[0_0_20px_rgba(111,227,212,0.5)]"
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+              <path d="M3 2v10l9-5z" fill="currentColor" />
+            </svg>
+            {t("tour.start")}
+          </button>
           <p className="eyebrow text-[0.65rem] text-pearl/80">{t("hero.hint")}</p>
         </div>
         <p className="eyebrow mt-16 text-[0.65rem] text-pearl/75">{t("hero.credit", { name: SITE.author.name })}</p>

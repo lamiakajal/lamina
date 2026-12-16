@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n";
 import { sonar } from "@/lib/sound";
+import { getServerTour, getTour, setTour, subscribeTour } from "@/lib/tour";
 import SoundToggle from "./SoundToggle";
 import SubmarineToggle from "./SubmarineToggle";
 import VolumeControl from "./VolumeControl";
@@ -19,6 +20,11 @@ export default function DiveRail() {
   const fillRef = useRef<HTMLDivElement>(null);
   const drift = useRef(false);
   const [drifting, setDrifting] = useState(false);
+  const touring = useSyncExternalStore(subscribeTour, getTour, getServerTour);
+  // the guided dive and the slow drift never run together
+  useEffect(() => {
+    if (touring) setDrifting(false);
+  }, [touring]);
   const [away, setAway] = useState(false);
   const [invite, setInvite] = useState(true); // the play button calls for attention until it is used
 
@@ -136,6 +142,7 @@ export default function DiveRail() {
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           setDrifting(false);
+          setTour(false);
           seek(e.clientY);
         }}
         onPointerMove={(e) => {
@@ -170,6 +177,7 @@ export default function DiveRail() {
           onClick={() => {
             setInvite(false);
             sonar();
+            setTour(false);
             setDrifting((d) => !d);
           }}
           className={`${btn} relative !h-11 !w-11 border-aqua bg-gradient-to-b from-aqua/40 to-[#2b7fb0]/40 shadow-[0_0_16px_rgba(111,227,212,0.65)] ${

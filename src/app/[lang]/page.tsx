@@ -2,6 +2,7 @@ import Achievements from "@/components/Achievements";
 import CreatureCard from "@/components/CreatureCard";
 import DiveRail from "@/components/DiveRail";
 import DiveLog from "@/components/DiveLog";
+import GuidedDive from "@/components/GuidedDive";
 import Finale from "@/components/Finale";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
@@ -35,6 +36,7 @@ export default function Home() {
       <Milestones />
       <Submarine />
       <Achievements />
+      <GuidedDive />
       <CreatureCard />
       <DiveRail />
       <main id="top" tabIndex={-1} className="relative z-10 outline-none">
