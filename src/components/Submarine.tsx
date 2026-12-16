@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n";
 import { findAt, setPicked, type Hit } from "@/lib/pick";
+import { unlockBadge } from "@/lib/badges";
 import { markSeen } from "@/lib/seen";
 import { pop, shutter } from "@/lib/sound";
 import { BY_FILE } from "@/lib/speciesByFile";
@@ -36,6 +37,11 @@ function Cockpit() {
   const [flash, setFlash] = useState(0);
   const [msg, setMsg] = useState("");
   const [help, setHelp] = useState(true);
+
+  // climbing in earns the first submarine badge
+  useEffect(() => {
+    unlockBadge("captain");
+  }, []);
 
   // short messages fade on their own
   useEffect(() => {
@@ -82,6 +88,7 @@ function Cockpit() {
       pop();
       setPicked((best as Hit).file, cx, cy);
       markSeen(found.name);
+      unlockBadge("photographer");
       setShots((prev) => (prev.includes((best as Hit).file) ? prev : [...prev, (best as Hit).file]));
     } else {
       setMsg(t("sub.none"));
