@@ -15,6 +15,7 @@ export const BADGES = [
   { id: "quiz" },
   { id: "captain" },
   { id: "photographer" },
+  { id: "diver" },
 ] as const;
 
 export type BadgeId = (typeof BADGES)[number]["id"];
@@ -23,7 +24,7 @@ const REAL = new Set(ZONES.flatMap((z) => z.species.map((s) => s.name)));
 const LEGEND_NAMES = new Set(LEGENDS.map((s) => s.name));
 export const REAL_COUNT = REAL.size;
 
-/** Which badges these numbers deserve. The "captain" and "photographer" ones are unlocked directly. */
+/** Which badges these numbers deserve. The "captain", "photographer" and "diver" ones are unlocked directly. */
 export function earnedBy(input: { depth: number; seen: readonly string[]; quizBest: number }): BadgeId[] {
   const real = input.seen.filter((n) => REAL.has(n)).length;
   const out: BadgeId[] = [];

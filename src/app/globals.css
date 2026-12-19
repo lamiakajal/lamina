@@ -298,3 +298,25 @@ textarea:focus-visible {
   .sub-bob { animation: none; }
   .sub-flash { animation-duration: 0.01s; }
 }
+
+/* diver mode */
+@keyframes diver-kick {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(11deg); }
+}
+.diver-kick { animation: diver-kick 1.1s ease-in-out infinite; transform-box: view-box; transform-origin: 42px 38px; }
+.diver-kick2 { animation-delay: -0.55s; }
+.diver-fast .diver-kick { animation-duration: 0.5s; }
+@keyframes diver-bubble {
+  0% { transform: translateY(0); opacity: 0.9; }
+  100% { transform: translateY(-26px); opacity: 0; }
+}
+.diver-bubble { animation: diver-bubble 2.4s ease-in infinite; }
+@keyframes diver-flame {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.45; }
+}
+.diver-flame { animation: diver-flame 0.35s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .diver-kick, .diver-bubble, .diver-flame { animation: none; }
+}

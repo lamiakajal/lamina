@@ -1,0 +1,323 @@
+"use client";
+
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useT } from "@/lib/i18n";
+import { findAt, setPicked, type Hit } from "@/lib/pick";
+import { unlockBadge } from "@/lib/badges";
+import { markSeen } from "@/lib/seen";
+import { pop } from "@/lib/sound";
+import { BY_FILE } from "@/lib/speciesByFile";
+import { getRide, getServerRide, subscribeSub } from "@/lib/sub";
+import { stepAir, suitAt, type Suit } from "@/lib/diver";
+import { depthAt, pressureAt, store } from "@/lib/store";
+import DiverFigure from "./DiverFigure";
+
+const DARK = "1 6 10";
+// how far up and down the diver may swim, as a share of the screen height
+const Y_MIN = 0.22;
+const Y_MAX = 0.8;
+
+/** Diver mode: a person in a suit swims through the dark water with a torch. Tap or inspect an animal to read about it. */
+export default function Diver() {
+  const ride = useSyncExternalStore(subscribeSub, getRide, getServerRide);
+  return ride === "male" || ride === "female" ? <Swimmer woman={ride === "female"} /> : null;
+}
+
+function Swimmer({ woman }: { woman: boolean }) {
+  const { t } = useT();
+  const darkRef = useRef<HTMLDivElement>(null);
+  const figRef = useRef<HTMLDivElement>(null);
+  const faceRef = useRef<HTMLDivElement>(null);
+  const airRef = useRef<HTMLDivElement>(null);
+  const presRef = useRef<HTMLSpanElement>(null);
+  const depthRef = useRef<HTMLSpanElement>(null);
+  const sim = useRef({ x: 0, y: 0.5, vx: 0, vy: 0, face: 1, air: 1, empty: false });
+  const held = useRef({ l: false, r: false, u: false, d: false });
+  const lampRef = useRef(true);
+  const suitRef = useRef<Suit>(suitAt(depthAt(store.current)));
+  const [suit, setSuit] = useState<Suit>(suitRef.current);
+  const [lampOn, setLampOn] = useState(true);
+  const [met, setMet] = useState<string[]>([]);
+  const [msg, setMsg] = useState("");
+  const [help, setHelp] = useState(true);
+
+  useEffect(() => {
+    unlockBadge("diver");
+  }, []);
+  useEffect(() => {
+    if (!msg) return;
+    const id = window.setTimeout(() => setMsg(""), 2600);
+    return () => window.clearTimeout(id);
+  }, [msg]);
+  useEffect(() => {
+    const id = window.setTimeout(() => setHelp(false), 9000);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  const toggleLamp = () => {
+    lampRef.current = !lampRef.current;
+    setLampOn(lampRef.current);
+  };
+
+  const inspect = () => {
+    if (sim.current.empty) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const s = sim.current;
+    // the torch points the way the diver faces
+    const cx = ((s.x * 0.5 + 0.5) + s.face * 0.05) * w;
+    const cy = s.y * h;
+    const r = Math.min(w, h) * 0.12;
+    let best: Hit | null = null;
+    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = ((cx + dx * r) / w) * 2 - 1;
+      const ny = -(((cy + dy * r) / h) * 2 - 1);
+      const hit = findAt(nx, ny);
+      if (hit && (!best || hit.depth < best.depth)) best = hit;
+    }
+    const file = best ? (best as Hit).file : "";
+    const found = file ? BY_FILE.get(file) : undefined;
+    if (found) {
+      pop();
+      setPicked(file, cx, cy);
+      markSeen(found.name);
+      setMet((prev) => (prev.includes(file) ? prev : [...prev, file]));
+    } else {
+      setMsg(t("diver.none"));
+    }
+  };
+  const inspectRef = useRef(inspect);
+  inspectRef.current = inspect;
+  const lampToggleRef = useRef(toggleLamp);
+  lampToggleRef.current = toggleLamp;
+  const sayRef = useRef(setMsg);
+  const tRef = useRef(t);
+  tRef.current = t;
+
+  // keys: A / D or the side arrows swim sideways, W / S up and down, L torch, E inspect.
+  // Up and down arrows are left alone so the page can still scroll with them.
+  useEffect(() => {
+    const typing = (e: KeyboardEvent) => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as Element | null)?.tagName ?? "");
+    const set = (e: KeyboardEvent, down: boolean) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
+      if (e.code === "ArrowLeft" || e.code === "KeyA") held.current.l = down;
+      else if (e.code === "ArrowRight" || e.code === "KeyD") held.current.r = down;
+      else if (e.code === "KeyW") held.current.u = down;
+      else if (e.code === "KeyS") held.current.d = down;
+      else if (down && !e.repeat && e.code === "KeyL") lampToggleRef.current();
+      else if (down && !e.repeat && e.code === "KeyE") inspectRef.current();
+    };
+    const onDown = (e: KeyboardEvent) => set(e, true);
+    const onUp = (e: KeyboardEvent) => set(e, false);
+    const release = () => {
+      held.current = { l: false, r: false, u: false, d: false };
+    };
+    window.addEventListener("keydown", onDown);
+    window.addEventListener("keyup", onUp);
+    window.addEventListener("blur", release);
+    return () => {
+      window.removeEventListener("keydown", onDown);
+      window.removeEventListener("keyup", onUp);
+      window.removeEventListener("blur", release);
+    };
+  }, []);
+
+  // the loop: swimming, air, the suit, and moving the dark layer with the torch
+  useEffect(() => {
+    const dark = darkRef.current;
+    let raf = 0;
+    let last = performance.now();
+    let frame = 0;
+
+    const size = () => {
+      if (!dark) return;
+      const big = 2 * (window.innerWidth + window.innerHeight);
+      dark.style.width = dark.style.height = `${big}px`;
+    };
+    size();
+    window.addEventListener("resize", size);
+
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      frame++;
+      const s = sim.current;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const hd = held.current;
+
+      // out of air: no steering, the diver floats up a little until the tank has some air again
+      const ix = s.empty ? 0 : (hd.r ? 1 : 0) - (hd.l ? 1 : 0);
+      const iy = s.empty ? -0.25 : (hd.d ? 1 : 0) - (hd.u ? 1 : 0);
+      const moving = ix !== 0 || (iy !== 0 && !s.empty);
+      s.vx += ix * 3 * dt;
+      s.vy += iy * 1.5 * dt;
+      s.vx *= Math.pow(0.05, dt);
+      s.vy *= Math.pow(0.05, dt);
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      if (Math.abs(s.x) > 0.86) {
+        s.x = Math.sign(s.x) * 0.86;
+        s.vx = 0;
+      }
+      if (s.y < Y_MIN || s.y > Y_MAX) {
+        s.y = Math.min(Y_MAX, Math.max(Y_MIN, s.y));
+        s.vy = 0;
+      }
+      if (ix !== 0) s.face = ix;
+
+      const depth = depthAt(store.current);
+      const su = suitAt(depth);
+      if (su !== suitRef.current) {
+        suitRef.current = su;
+        setSuit(su);
+        sayRef.current(tRef.current(su === "pressure" ? "diver.suitOn" : "diver.suitOff"));
+      }
+
+      const was = s.empty;
+      const air = stepAir(s.air, s.empty, su, moving, dt);
+      s.air = air.air;
+      s.empty = air.empty;
+      if (s.empty && !was) sayRef.current(tRef.current("diver.low"));
+
+      const px = (s.x * 0.5 + 0.5) * w;
+      const py = s.y * h;
+      const lx = px + s.face * 0.05 * w;
+      const shade = 0.34 + 0.44 * Math.min(1, depth / 1200);
+      const lamp = lampRef.current;
+      if (dark) {
+        dark.style.opacity = String(lamp ? shade : Math.min(0.9, shade + 0.12));
+        dark.style.transform = `translate3d(${lx}px, ${py}px, 0) translate(-50%, -50%) scale(${lamp ? 1 : 0.1})`;
+      }
+      if (figRef.current) {
+        const bob = store.reduced ? 0 : Math.sin(now / 700) * 3;
+        figRef.current.style.transform = `translate3d(${px - 65}px, ${py - 35 + bob}px, 0)`;
+        figRef.current.classList.toggle("diver-fast", moving);
+      }
+      if (faceRef.current) {
+        faceRef.current.style.transform = `rotate(${(s.vy * 10).toFixed(1)}deg) scaleX(${s.face})`;
+      }
+      if (airRef.current) {
+        airRef.current.style.transform = `scaleX(${s.air})`;
+        airRef.current.style.backgroundColor = s.air < 0.2 ? "#fda4af" : "#6fe3d4";
+      }
+      if (frame % 6 === 0) {
+        if (presRef.current) presRef.current.textContent = String(Math.round(pressureAt(depth)));
+        if (depthRef.current) depthRef.current.textContent = String(Math.round(depth));
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", size);
+    };
+  }, []);
+
+  const round =
+    "pointer-events-auto grid h-11 w-11 touch-none select-none place-items-center rounded-full border border-white/60 bg-white/10 text-white backdrop-blur-sm transition active:scale-95 hover:border-aqua hover:bg-white/20";
+  const hold = (key: "l" | "r" | "u" | "d") => ({
+    onPointerDown: (e: React.PointerEvent) => {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      held.current[key] = true;
+    },
+    onPointerUp: () => {
+      held.current[key] = false;
+    },
+    onPointerCancel: () => {
+      held.current[key] = false;
+    },
+  });
+  const arrow = (d: string) => (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+      <path d={d} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+
+  return (
+    <>
+      {/* the dark sea, with a hole where the torch shines */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-[15] overflow-hidden">
+        <div
+          ref={darkRef}
+          className="absolute left-0 top-0 will-change-[transform,opacity]"
+          style={{
+            background: `radial-gradient(circle closest-side, rgb(${DARK} / 0) 0%, rgb(${DARK} / 0) 46%, rgb(${DARK} / 0.55) 76%, rgb(${DARK} / 1) 100%)`,
+          }}
+        />
+      </div>
+
+      {/* the diver */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 z-[21]">
+        <div ref={figRef} className="absolute left-0 top-0 h-[70px] w-[130px]">
+          <div ref={faceRef} className="h-full w-full">
+            <DiverFigure suit={suit} woman={woman} lamp={lampOn} />
+          </div>
+        </div>
+      </div>
+
+      {/* gauges and buttons */}
+      <div className="pointer-events-none fixed bottom-4 start-4 z-[31] flex max-w-[calc(100vw-2rem)] flex-col gap-3 pb-[env(safe-area-inset-bottom)] sm:bottom-6 sm:start-6">
+        {(msg || help) && (
+          <p className="glass pointer-events-none max-w-[19rem] px-4 py-2.5 text-xs leading-snug text-white/95">{msg || t("diver.help")}</p>
+        )}
+        <div className="glass pointer-events-none w-60 p-3 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-white">
+          <div className="flex items-center justify-between gap-3">
+            <span>{t("diver.air")}</span>
+            <span className="h-2 w-28 overflow-hidden rounded-full bg-white/20" role="img" aria-label={t("diver.air")}>
+              <span ref={airRef} className="block h-full origin-left rounded-full bg-aqua" />
+            </span>
+          </div>
+          <div className="mt-2 flex items-center justify-between">
+            <span>{t("diver.suit")}</span>
+            <span>{t(suit === "pressure" ? "diver.pressure" : "diver.wet")}</span>
+          </div>
+          <div className="mt-2 flex items-center justify-between">
+            <span>
+              <span ref={depthRef}>0</span> m
+            </span>
+            <span>
+              <span ref={presRef}>1</span> {t("hud.atm")}
+            </span>
+          </div>
+          <div className="mt-2">{t("diver.met", { n: met.length })}</div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" aria-label={t("sub.left")} className={round} {...hold("l")}>
+            {arrow("M11 3 5 9l6 6")}
+          </button>
+          <button type="button" aria-label={t("sub.right")} className={round} {...hold("r")}>
+            {arrow("m7 3 6 6-6 6")}
+          </button>
+          <button type="button" aria-label={t("diver.up")} className={round} {...hold("u")}>
+            {arrow("M3 11l6-6 6 6")}
+          </button>
+          <button type="button" aria-label={t("diver.down")} className={round} {...hold("d")}>
+            {arrow("M3 7l6 6 6-6")}
+          </button>
+          <button
+            type="button"
+            aria-label={t("diver.light")}
+            aria-pressed={lampOn}
+            onClick={toggleLamp}
+            className={`${round} ${lampOn ? "!border-aqua !bg-white/25" : ""}`}
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+              <path d="M6.5 14.5h5M7 12.5h4M9 1.8a4.6 4.6 0 0 0-2.6 8.4c.4.3.6.8.6 1.3v1h4v-1c0-.5.2-1 .6-1.3A4.6 4.6 0 0 0 9 1.8Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <button type="button" aria-label={t("diver.inspect")} onClick={inspect} className={round}>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+              <circle cx="7.5" cy="7.5" r="4.8" stroke="currentColor" strokeWidth="1.6" />
+              <path d="m11.2 11.2 4.3 4.3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <p className="sr-only" aria-live="polite">
+        {msg}
+      </p>
+    </>
+  );
+}

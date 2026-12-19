@@ -5,6 +5,7 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- Diver mode: the submarine button now opens a small menu with Submarine, Diver (man) and Diver (woman). The diver is a person in a wetsuit with a tank, mask and fins who swims sideways and up and down (A/D or the side arrows, W/S, or the on-screen buttons) with a torch in the dark water. Below 100 m the diver puts on a hard pressure suit. A tank gauge replaces the battery: it runs down, and when empty the diver drifts and breathes again slowly. Tap an animal or press E (or the magnifier) to open its card. New badge "Real diver". Stylised drawing for now; the pure rules are in `src/lib/diver.ts`.
 - Welcome email: new sign-ups get a short thank-you in the language they used on the site, sent through Resend. Only the first sign-up per address sends one, so re-submitting never repeats it. Needs `RESEND_API_KEY` and `MAIL_FROM`; without them nothing is sent and the form works as before.
 - Performance setting: a small lightning button next to the language button chooses Automatic, Light (fewer animals and particles, small videos) or Full. Phones that can handle it can now ask for Full. If the page runs slowly for several seconds the site offers Light once. The choice is kept in this browser and applies at once, no reload.
 - Vercel Speed Insights: real loading speed, layout shifts and tap delay measured on visitors' own devices, with no cookies or personal data. Turn it on under the project's Speed Insights tab on Vercel.

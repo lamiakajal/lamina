@@ -17,6 +17,7 @@ import SceneLoader from "@/components/SceneLoader";
 import ScrollDriver from "@/components/ScrollDriver";
 import SkipLink from "@/components/SkipLink";
 import SpeciesIndex from "@/components/SpeciesIndex";
+import Diver from "@/components/Diver";
 import Submarine from "@/components/Submarine";
 import Stats from "@/components/Stats";
 import VideoLayers from "@/components/VideoLayers";
@@ -35,6 +36,7 @@ export default function Home() {
       <Hud />
       <Milestones />
       <Submarine />
+      <Diver />
       <Achievements />
       <GuidedDive />
       <CreatureCard />
