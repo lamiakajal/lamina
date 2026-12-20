@@ -56,7 +56,9 @@ function Rig({ cfg, onReady }: { cfg: DiverModelEntry; onReady: () => void }) {
 
   useEffect(() => {
     onReady();
-    return () => rig.mixer?.stopAllAction();
+    return () => {
+      rig.mixer?.stopAllAction();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rig]);
 
