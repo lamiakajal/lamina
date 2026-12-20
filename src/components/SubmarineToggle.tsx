@@ -81,7 +81,7 @@ export default function SubmarineToggle({ className = "" }: { className?: string
       </button>
 
       {open && !on && (
-        <ul aria-label={t("ride.label")} className="glass absolute end-full top-0 z-40 me-3 w-52 overflow-hidden p-1.5 !rounded-2xl text-sm">
+        <ul aria-label={t("ride.label")} className="glass pointer-events-auto absolute end-full top-0 z-40 me-3 w-52 overflow-hidden p-1.5 !rounded-2xl text-sm">
           {CHOICES.map((c) => (
             <li key={c.ride}>
               <button
