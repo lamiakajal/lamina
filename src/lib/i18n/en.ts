@@ -186,6 +186,7 @@ export const en = {
   "ride.sub": "Submarine",
   "ride.male": "Diver (man)",
   "ride.female": "Diver (woman)",
+  "ride.hint": "Try diving as a diver",
   "diver.off": "Climb out of the water",
   "diver.air": "Air",
   "diver.suit": "Suit",

@@ -186,6 +186,7 @@ export const de: Dict = {
   "ride.sub": "U-Boot",
   "ride.male": "Taucher (Mann)",
   "ride.female": "Taucherin (Frau)",
+  "ride.hint": "Tauche selbst als Taucher",
   "diver.off": "Aus dem Wasser steigen",
   "diver.air": "Luft",
   "diver.suit": "Anzug",

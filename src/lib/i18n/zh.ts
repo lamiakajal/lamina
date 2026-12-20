@@ -186,6 +186,7 @@ export const zh: Dict = {
   "ride.sub": "潜水艇",
   "ride.male": "潜水员（男）",
   "ride.female": "潜水员（女）",
+  "ride.hint": "试试化身潜水员",
   "diver.off": "离开水中",
   "diver.air": "空气",
   "diver.suit": "潜水服",

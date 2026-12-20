@@ -186,6 +186,7 @@ export const ur: Dict = {
   "ride.sub": "آبدوز",
   "ride.male": "غوطہ خور (مرد)",
   "ride.female": "غوطہ خور (عورت)",
+  "ride.hint": "غوطہ خور بن کر غوطہ لگائیں",
   "diver.off": "پانی سے باہر نکلیں",
   "diver.air": "ہوا",
   "diver.suit": "لباس",

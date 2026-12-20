@@ -5,6 +5,7 @@ All notable changes to this project are listed here.
 ## Unreleased
 
 ### Added
+- The dive-mode button and the Guided dive button now glow and pulse to invite a click. The dive-mode button also shows a short label after a few seconds until it has been used once (remembered in the browser).
 - Real 3D divers: the man is a brass-helmet deep-sea diver (Diver guy..., Vincent Decc) and the woman is a modern tech diver with a rigged swimming loop (Diver Aquatekk [Depth], mark2580), both CC BY 4.0 and credited in the footer and README. Each is drawn on its own see-through canvas. When you become a diver it floats upright and looks straight at you; when you scroll down it tips head-first and swims down, scrolling back up makes it swim up, and a tap on the water or on an animal sends it swimming there. Light mode, a missing file or a loading error keep the drawn diver. `scripts/shrink-glb.py` makes heavy models light (14 MB down to 2.9 MB here). Models are listed in `src/lib/diverModels.json`.
 - Diver mode: the submarine button now opens a small menu with Submarine, Diver (man) and Diver (woman). The diver is a person in a wetsuit with a tank, mask and fins who swims sideways and up and down (A/D or the side arrows, W/S, or the on-screen buttons) with a torch in the dark water. Below 100 m the diver puts on a hard pressure suit. A tank gauge replaces the battery: it runs down, and when empty the diver drifts and breathes again slowly. Tap an animal or press E (or the magnifier) to open its card. New badge "Real diver". Stylised drawing for now; the pure rules are in `src/lib/diver.ts`.
 - Welcome email: new sign-ups get a short thank-you in the language they used on the site, sent through Resend. Only the first sign-up per address sends one, so re-submitting never repeats it. Needs `RESEND_API_KEY` and `MAIL_FROM`; without them nothing is sent and the form works as before.
@@ -39,6 +40,8 @@ All notable changes to this project are listed here.
 - Depth milestones: a short caption appears as you pass real landmarks (40 m scuba limit, Titanic, Challenger Deep).
 
 ### Changed
+- Sound is easier to hear at low settings: it starts at 40 percent and the volume curve is gentler, so 30 to 40 percent on the slider is clearly audible. Visitors can still raise or lower it, and their choice is remembered.
+- The submarine is left out of the dive-mode menu for now because the drawing did not look real. A switch in `SubmarineToggle.tsx` brings it back.
 - The outside source link now points to the author's website.
 - Music is now five MP3 loops played through `<audio>` instead of a live synth, so it keeps playing on phones and desktops.
 - Mermaid, merfolk, siren and sea dragon appear in every zone, several of each.

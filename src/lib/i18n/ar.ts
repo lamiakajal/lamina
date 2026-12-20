@@ -186,6 +186,7 @@ export const ar: Dict = {
   "ride.sub": "غواصة",
   "ride.male": "غوّاص (رجل)",
   "ride.female": "غوّاصة (امرأة)",
+  "ride.hint": "جرّب الغوص كغوّاص",
   "diver.off": "اخرج من الماء",
   "diver.air": "الهواء",
   "diver.suit": "البدلة",

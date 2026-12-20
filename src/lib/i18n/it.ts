@@ -186,6 +186,7 @@ export const it: Dict = {
   "ride.sub": "Sommergibile",
   "ride.male": "Subacqueo (uomo)",
   "ride.female": "Subacquea (donna)",
+  "ride.hint": "Prova a immergerti da subacqueo",
   "diver.off": "Esci dall'acqua",
   "diver.air": "Aria",
   "diver.suit": "Muta",

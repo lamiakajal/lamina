@@ -14,13 +14,14 @@ import { getSub } from "./sub";
 
 const KEY = "lamina-sound";
 const VOL_KEY = "lamina-volume";
-// The sound starts fairly quiet on purpose. The visitor can raise or lower it with the volume control,
-// and the choice is remembered. The slider is 0 to 1, and a curve makes the middle feel like the middle.
-export const DEFAULT_VOLUME = 0.55;
+// The sound starts at a modest level on purpose, not at full. Even around 30 to 40 percent on the slider it
+// is clearly audible, and the visitor can raise or lower it with the volume control. The choice is remembered.
+// The slider is 0 to 1, and a gentle curve keeps the lower half useful instead of nearly silent.
+export const DEFAULT_VOLUME = 0.4;
 let volume = DEFAULT_VOLUME;
-const curve = (v: number) => v * v;
+const curve = (v: number) => Math.pow(v, 1.15);
 const TRACKS = 5;
-const LOUD = 0.8;
+const LOUD = 1;
 
 let enabled = true;
 let unlocked = false;

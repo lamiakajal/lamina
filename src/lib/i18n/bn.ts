@@ -186,6 +186,7 @@ export const bn: Dict = {
   "ride.sub": "সাবমেরিন",
   "ride.male": "ডাইভার (পুরুষ)",
   "ride.female": "ডাইভার (নারী)",
+  "ride.hint": "ডাইভার হয়ে ডুব দিয়ে দেখো",
   "diver.off": "পানি থেকে উঠে আসো",
   "diver.air": "অক্সিজেন",
   "diver.suit": "পোশাক",
