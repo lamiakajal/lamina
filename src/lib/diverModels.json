@@ -1,0 +1,16 @@
+{
+  "male": {
+    "file": "diver-male",
+    "size": 0.24,
+    "credit": "Diver guy... by Vincent Decc, CC-BY 4.0",
+    "creditName": "Diver guy...",
+    "creditUrl": "https://sketchfab.com/3d-models/diver-guy-48a6cb8ec85c4282a972b7024ab796b1"
+  },
+  "female": {
+    "file": "diver-female",
+    "size": 0.26,
+    "credit": "Diver Aquatekk [Depth] by mark2580, CC-BY 4.0",
+    "creditName": "Diver Aquatekk [Depth]",
+    "creditUrl": "https://sketchfab.com/3d-models/diver-aquatekk-depth-98fefbd132974f28a44abb758eb1468b"
+  }
+}

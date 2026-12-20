@@ -1,6 +1,7 @@
 "use client";
 
 import { useT, zoneKey } from "@/lib/i18n";
+import { DIVER_MODELS, type DiverModelEntry } from "@/lib/diverModelList";
 import { SITE } from "@/lib/site";
 import { ZONES } from "@/lib/zones";
 import LaminaLogo from "./LaminaLogo";
@@ -14,6 +15,9 @@ const ELSEWHERE = [
 ];
 
 const link = "text-pearl/85 transition hover:text-aqua";
+
+// every real 3D diver in use must be credited, so the footer lists them
+const models = [DIVER_MODELS.male, DIVER_MODELS.female].filter((m): m is DiverModelEntry => m !== null);
 
 export default function Footer() {
   const { t, slots } = useT();
@@ -76,7 +80,20 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto mt-16 flex max-w-6xl flex-col gap-4 border-t border-pearl/10 pt-6 text-xs leading-relaxed text-pearl/75 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
         <p>{slots("foot.legal", { year: String(new Date().getFullYear()), name: SITE.author.name, link: site })}</p>
+        {models.map((m) => (
+          <p key={m.creditUrl}>
+            {slots("foot.model", {
+              link: (
+                <a className="underline decoration-pearl/40 underline-offset-2 transition hover:text-aqua" href={m.creditUrl} rel="noopener noreferrer">
+                  {m.creditName}
+                </a>
+              ),
+            })}
+          </p>
+        ))}
+        </div>
         <a href="#top" className="eyebrow shrink-0 text-[0.65rem] text-pearl/80 transition hover:text-aqua">
           {t("foot.top")}
         </a>

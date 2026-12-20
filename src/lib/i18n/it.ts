@@ -41,6 +41,7 @@ export const it: Dict = {
   "foot.join": "Partecipa",
   "foot.legal": "© {year} {name}. Lamina è fittizio. I fatti sono semplificati per raccontare; per la scienza, vedi {link}. Le immagini marine sono generate dall'IA.",
   "foot.top": "Torna in superficie ↑",
+  "foot.model": "Modello 3D del subacqueo di {link}, licenza CC BY 4.0.",
 
   "finale.eyebrow": "Il fondo, e cosa viene dopo",
   "finale.title": "Partecipa alla prossima *discesa*",

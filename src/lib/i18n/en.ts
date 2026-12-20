@@ -41,6 +41,7 @@ export const en = {
   "foot.join": "Join",
   "foot.legal": "© {year} {name}. Lamina is fictional. Facts are simplified for storytelling; for the science, see {link}. Marine imagery is AI-generated.",
   "foot.top": "Back to the surface ↑",
+  "foot.model": "3D diver model by {link}, licensed CC BY 4.0.",
 
   "finale.eyebrow": "The bottom, and what comes next",
   "finale.title": "Join the next *descent*",

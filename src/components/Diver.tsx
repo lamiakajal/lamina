@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useT } from "@/lib/i18n";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useT, type Key } from "@/lib/i18n";
 import { findAt, setPicked, type Hit } from "@/lib/pick";
 import { unlockBadge } from "@/lib/badges";
 import { markSeen } from "@/lib/seen";
@@ -10,7 +11,13 @@ import { BY_FILE } from "@/lib/speciesByFile";
 import { getRide, getServerRide, subscribeSub } from "@/lib/sub";
 import { stepAir, suitAt, type Suit } from "@/lib/diver";
 import { depthAt, pressureAt, store } from "@/lib/store";
+import { DIVER_MODELS } from "@/lib/diverModelList";
+import { pose } from "@/lib/diverPose";
+import { useLowPower } from "@/lib/power";
 import DiverFigure from "./DiverFigure";
+
+// the real model loads only when someone actually becomes a diver
+const DiverModel = dynamic(() => import("./DiverModel"), { ssr: false });
 
 const DARK = "1 6 10";
 // how far up and down the diver may swim, as a share of the screen height
@@ -36,6 +43,16 @@ function Swimmer({ woman }: { woman: boolean }) {
   const lampRef = useRef(true);
   const suitRef = useRef<Suit>(suitAt(depthAt(store.current)));
   const [suit, setSuit] = useState<Suit>(suitRef.current);
+  // a real 3D model, when there is one for this diver and the device is not in light mode
+  const cfg = DIVER_MODELS[woman ? "female" : "male"];
+  const low = useLowPower();
+  const wantModel = !!cfg && !low;
+  const [view, setView] = useState<"wait" | "ready" | "failed">("wait");
+  const modelOn = wantModel && view === "ready";
+  const modelRef = useRef(false);
+  modelRef.current = wantModel;
+  const onReady = useCallback(() => setView("ready"), []);
+  const onFail = useCallback(() => setView("failed"), []);
   const [lampOn, setLampOn] = useState(true);
   const [met, setMet] = useState<string[]>([]);
   const [msg, setMsg] = useState("");
@@ -171,7 +188,8 @@ function Swimmer({ woman }: { woman: boolean }) {
       if (su !== suitRef.current) {
         suitRef.current = su;
         setSuit(su);
-        sayRef.current(tRef.current(su === "pressure" ? "diver.suitOn" : "diver.suitOff"));
+        // the real model has its own gear, so the suit message belongs to the drawn diver only
+        if (!modelRef.current) sayRef.current(tRef.current(su === "pressure" ? "diver.suitOn" : "diver.suitOff"));
       }
 
       const was = s.empty;
@@ -189,8 +207,13 @@ function Swimmer({ woman }: { woman: boolean }) {
         dark.style.opacity = String(lamp ? shade : Math.min(0.9, shade + 0.12));
         dark.style.transform = `translate3d(${lx}px, ${py}px, 0) translate(-50%, -50%) scale(${lamp ? 1 : 0.1})`;
       }
+      const bob = store.reduced ? 0 : Math.sin(now / 700) * 3;
+      pose.px = px;
+      pose.py = py + bob;
+      pose.face = s.face >= 0 ? 1 : -1;
+      pose.vy = s.vy;
+      pose.moving = moving;
       if (figRef.current) {
-        const bob = store.reduced ? 0 : Math.sin(now / 700) * 3;
         figRef.current.style.transform = `translate3d(${px - 65}px, ${py - 35 + bob}px, 0)`;
         figRef.current.classList.toggle("diver-fast", moving);
       }
@@ -247,8 +270,11 @@ function Swimmer({ woman }: { woman: boolean }) {
         />
       </div>
 
-      {/* the diver */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-[21]">
+      {/* the real 3D diver, if there is one */}
+      {wantModel && view !== "failed" && cfg && <DiverModel cfg={cfg} onReady={onReady} onFail={onFail} />}
+
+      {/* the drawn diver: used when there is no model, while it loads, or if it fails */}
+      <div aria-hidden className={`pointer-events-none fixed inset-0 z-[21] ${modelOn ? "hidden" : ""}`}>
         <div ref={figRef} className="absolute left-0 top-0 h-[70px] w-[130px]">
           <div ref={faceRef} className="h-full w-full">
             <DiverFigure suit={suit} woman={woman} lamp={lampOn} />
@@ -268,10 +294,12 @@ function Swimmer({ woman }: { woman: boolean }) {
               <span ref={airRef} className="block h-full origin-left rounded-full bg-aqua" />
             </span>
           </div>
-          <div className="mt-2 flex items-center justify-between">
-            <span>{t("diver.suit")}</span>
-            <span>{t(suit === "pressure" ? "diver.pressure" : "diver.wet")}</span>
-          </div>
+          {!modelOn && (
+            <div className="mt-2 flex items-center justify-between">
+              <span>{t("diver.suit")}</span>
+              <span>{t(suit === "pressure" ? "diver.pressure" : "diver.wet")}</span>
+            </div>
+          )}
           <div className="mt-2 flex items-center justify-between">
             <span>
               <span ref={depthRef}>0</span> m

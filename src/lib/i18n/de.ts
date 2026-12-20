@@ -41,6 +41,7 @@ export const de: Dict = {
   "foot.join": "Mitmachen",
   "foot.legal": "© {year} {name}. Lamina ist fiktiv. Fakten sind zum Erzählen vereinfacht; für die Wissenschaft siehe {link}. Die Meeresbilder sind KI-generiert.",
   "foot.top": "Zurück zur Oberfläche ↑",
+  "foot.model": "3D-Taucher-Modell von {link}, Lizenz CC BY 4.0.",
 
   "finale.eyebrow": "Der Grund, und was danach kommt",
   "finale.title": "Begleite den nächsten *Abstieg*",

@@ -41,6 +41,7 @@ export const zh: Dict = {
   "foot.join": "加入",
   "foot.legal": "© {year} {name}。Lamina 是虚构的。为便于讲故事，事实有所简化；科学内容请参阅 {link}。海洋图像由 AI 生成。",
   "foot.top": "回到海面 ↑",
+  "foot.model": "3D 潜水员模型由 {link} 制作，采用 CC BY 4.0 许可。",
 
   "finale.eyebrow": "海底，以及之后的故事",
   "finale.title": "加入下一次*下潜*",
