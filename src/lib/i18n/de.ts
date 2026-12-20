@@ -200,7 +200,7 @@ export const de: Dict = {
   "diver.low": "Luft alle, du treibst. Sie füllt sich langsam wieder.",
   "diver.suitOn": "Druckanzug für die Tiefe angelegt",
   "diver.suitOff": "Wieder im Neoprenanzug",
-  "diver.help": "Pfeil links und rechts oder A und D zum Schwimmen, W und S für oben und unten, L ist die Lampe, E untersucht. Du kannst auch ein Tier antippen. Scrolle weiter, um zu tauchen.",
+  "diver.help": "Scrolle, um zu tauchen. Tippe auf das Wasser oder ein Tier, und der Taucher schwimmt hin. A und D seitwärts, W und S hoch und runter, L ist die Lampe, E untersucht.",
   "badge.diver": "Echter Taucher",
   "badge.diver.d": "Zieh den Anzug an und schwimm als Taucher.",
   "sound.unmute": "Meeresrauschen einschalten",

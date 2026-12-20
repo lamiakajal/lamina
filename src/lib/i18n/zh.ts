@@ -200,7 +200,7 @@ export const zh: Dict = {
   "diver.low": "空气用完了，正在漂浮。会慢慢恢复。",
   "diver.suitOn": "已换上耐压服，准备深潜",
   "diver.suitOff": "换回湿式潜水服",
-  "diver.help": "左右方向键或 A、D 左右游动，W、S 上下游动，L 是手电，E 是查看。也可以点按动物。继续滚动即可下潜。",
+  "diver.help": "滚动即可下潜。点按水面或动物，潜水员就会游过去。A、D 左右游，W、S 上下游，L 是手电，E 是查看。",
   "badge.diver": "真正的潜水员",
   "badge.diver.d": "穿上潜水服，以潜水员身份游动。",
   "sound.unmute": "开启海洋声音",

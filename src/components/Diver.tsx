@@ -23,6 +23,9 @@ const DARK = "1 6 10";
 // how far up and down the diver may swim, as a share of the screen height
 const Y_MIN = 0.22;
 const Y_MAX = 0.8;
+// the head leans at most this far from upright (radians) and the body turns this far to show its side
+const MAX_LEAN = 2.2;
+const SIDE_TURN = 1.25;
 
 /** Diver mode: a person in a suit swims through the dark water with a torch. Tap or inspect an animal to read about it. */
 export default function Diver() {
@@ -41,6 +44,9 @@ function Swimmer({ woman }: { woman: boolean }) {
   const sim = useRef({ x: 0, y: 0.5, vx: 0, vy: 0, face: 1, air: 1, empty: false });
   const held = useRef({ l: false, r: false, u: false, d: false });
   const lampRef = useRef(true);
+  // where a tap sent the diver (screen pixels), and how it is turned and which way the scroll is moving
+  const target = useRef<{ x: number; y: number } | null>(null);
+  const nav = useRef({ theta: 0, yaw: 0, sign: 1, dd: 0, last: null as number | null });
   const suitRef = useRef<Suit>(suitAt(depthAt(store.current)));
   const [suit, setSuit] = useState<Suit>(suitRef.current);
   // a real 3D model, when there is one for this diver and the device is not in light mode
@@ -139,6 +145,17 @@ function Swimmer({ woman }: { woman: boolean }) {
     };
   }, []);
 
+  // a tap on the water, or on an animal, sends the diver there. Buttons, links and cards are left alone.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = e.target as Element | null;
+      if (!el || el.closest("button, a, input, textarea, select, label, .glass, [role='dialog']")) return;
+      target.current = { x: e.clientX, y: e.clientY };
+    };
+    window.addEventListener("click", onClick);
+    return () => window.removeEventListener("click", onClick);
+  }, []);
+
   // the loop: swimming, air, the suit, and moving the dark layer with the torch
   useEffect(() => {
     const dark = darkRef.current;
@@ -163,10 +180,36 @@ function Swimmer({ woman }: { woman: boolean }) {
       const h = window.innerHeight;
       const hd = held.current;
 
+      // how fast the page is being scrolled down (+) or back up (-), in metres of depth per second
+      const depth = depthAt(store.current);
+      const n = nav.current;
+      if (n.last !== null) n.dd += ((depth - n.last) / Math.max(dt, 0.001) - n.dd) * Math.min(1, dt * 6);
+      n.last = depth;
+      const diving = n.dd > 8;
+      const rising = n.dd < -8;
+
+      const keyed = hd.l || hd.r || hd.u || hd.d;
+      if (keyed) target.current = null;
       // out of air: no steering, the diver floats up a little until the tank has some air again
-      const ix = s.empty ? 0 : (hd.r ? 1 : 0) - (hd.l ? 1 : 0);
-      const iy = s.empty ? -0.25 : (hd.d ? 1 : 0) - (hd.u ? 1 : 0);
-      const moving = ix !== 0 || (iy !== 0 && !s.empty);
+      let ix = s.empty ? 0 : (hd.r ? 1 : 0) - (hd.l ? 1 : 0);
+      let iy = s.empty ? -0.25 : (hd.d ? 1 : 0) - (hd.u ? 1 : 0);
+      const tg = s.empty ? null : target.current;
+      if (!s.empty && !keyed) {
+        if (tg) {
+          const tx = (tg.x / w) * 2 - 1;
+          const ty = Math.min(Y_MAX, Math.max(Y_MIN, tg.y / h));
+          if (Math.hypot((tx - s.x) * 0.5 * w, (ty - s.y) * h) < 46) target.current = null;
+          else {
+            ix = Math.max(-1, Math.min(1, (tx - s.x) * 5));
+            iy = Math.max(-1, Math.min(1, (ty - s.y) * 5));
+          }
+        } else {
+          // while the page scrolls the diver sinks a little lower, and rises a little when it scrolls back
+          const rest = diving ? 0.64 : rising ? 0.36 : 0.5;
+          iy = Math.max(-0.6, Math.min(0.6, (rest - s.y) * 3));
+        }
+      }
+      const moving = keyed || !!tg || diving || rising;
       s.vx += ix * 3 * dt;
       s.vy += iy * 1.5 * dt;
       s.vx *= Math.pow(0.05, dt);
@@ -181,9 +224,26 @@ function Swimmer({ woman }: { woman: boolean }) {
         s.y = Math.min(Y_MAX, Math.max(Y_MIN, s.y));
         s.vy = 0;
       }
-      if (ix !== 0) s.face = ix;
+      if (ix !== 0) s.face = ix > 0 ? 1 : -1;
 
-      const depth = depthAt(store.current);
+      // body direction: floating looks straight at the viewer; swimming leans the head the way it goes
+      const dx = s.vx * 0.5 * w;
+      const dy = s.vy * h + (diving ? 240 : rising ? -240 : 0);
+      const swim = !s.empty && Math.hypot(dx, dy) > 70;
+      if (Math.abs(dx) > 25) n.sign = dx > 0 ? 1 : -1;
+      let thetaGoal = 0;
+      let yawGoal = 0;
+      if (swim) {
+        const raw = Math.atan2(dx, -dy);
+        thetaGoal = Math.abs(dx) < 25 ? n.sign * Math.min(Math.abs(raw), MAX_LEAN) : Math.max(-MAX_LEAN, Math.min(MAX_LEAN, raw));
+        yawGoal = n.sign * SIDE_TURN;
+      }
+      n.theta += (thetaGoal - n.theta) * Math.min(1, dt * 5);
+      n.yaw += (yawGoal - n.yaw) * Math.min(1, dt * 5);
+      pose.theta = n.theta;
+      pose.yaw = n.yaw;
+      pose.swim = swim;
+
       const su = suitAt(depth);
       if (su !== suitRef.current) {
         suitRef.current = su;

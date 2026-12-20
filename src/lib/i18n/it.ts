@@ -200,7 +200,7 @@ export const it: Dict = {
   "diver.low": "Aria finita, alla deriva. Si ricarica lentamente.",
   "diver.suitOn": "Tuta a pressione indossata per il profondo",
   "diver.suitOff": "Di nuovo in muta",
-  "diver.help": "Frecce sinistra e destra o A e D per nuotare di lato, W e S su e giù, L è la torcia, E osserva. Puoi anche toccare un animale. Continua a scorrere per immergerti.",
+  "diver.help": "Scorri per immergerti. Tocca l'acqua o un animale e il subacqueo nuota fin lì. A e D di lato, W e S su e giù, L è la torcia, E osserva.",
   "badge.diver": "Vero subacqueo",
   "badge.diver.d": "Indossa la tuta e nuota da subacqueo.",
   "sound.unmute": "Attiva il suono dell'oceano",

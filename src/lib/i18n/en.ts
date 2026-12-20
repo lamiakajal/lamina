@@ -200,7 +200,7 @@ export const en = {
   "diver.low": "Out of air, drifting. It refills slowly.",
   "diver.suitOn": "Pressure suit on for the deep",
   "diver.suitOff": "Back in the wetsuit",
-  "diver.help": "Left and right arrows or A and D swim, W and S go up and down, L is the torch, E inspects. You can also tap an animal. Keep scrolling to dive.",
+  "diver.help": "Scroll to dive. Tap the water or an animal and the diver swims there. A and D swim sideways, W and S up and down, L is the torch, E inspects.",
   "badge.diver": "Real diver",
   "badge.diver.d": "Put on the suit and swim as a diver.",
   "sound.unmute": "Turn the ocean sound on",

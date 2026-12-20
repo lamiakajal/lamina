@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  Component,
-  Suspense,
-  useEffect,
-  useMemo,
-  useRef,
-  type ReactNode,
-} from "react";
+import { Component, Suspense, useEffect, useMemo, type ReactNode } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -16,10 +9,7 @@ import { pose } from "@/lib/diverPose";
 import type { DiverModelEntry } from "@/lib/diverModelList";
 
 /** If the file cannot be loaded, tell the page so it can keep the drawn diver. */
-class Guard extends Component<
-  { onFail: () => void; children: ReactNode },
-  { failed: boolean }
-> {
+class Guard extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -32,16 +22,6 @@ class Guard extends Component<
     return this.state.failed ? null : this.props.children;
   }
 }
-
-// Both models stand upright and face the viewer (+Z). To swim, the head turns to the right of the screen
-// and the belly points down. In this basis: model X goes back, model Y goes right, model Z goes down.
-const LIE_DOWN = new THREE.Quaternion().setFromRotationMatrix(
-  new THREE.Matrix4().makeBasis(
-    new THREE.Vector3(0, 0, -1),
-    new THREE.Vector3(1, 0, 0),
-    new THREE.Vector3(0, -1, 0),
-  ),
-);
 
 function Rig({ cfg, onReady }: { cfg: DiverModelEntry; onReady: () => void }) {
   const gltf = useLoader(GLTFLoader, `/models/${cfg.file}.glb`);
@@ -60,11 +40,9 @@ function Rig({ cfg, onReady }: { cfg: DiverModelEntry; onReady: () => void }) {
       o.frustumCulled = false;
     });
 
-    const orient = new THREE.Group();
-    orient.quaternion.copy(LIE_DOWN);
-    orient.add(body);
+    // both models stand upright and look straight at the viewer (+Z)
     const turn = new THREE.Group();
-    turn.add(orient);
+    turn.add(body);
     const root = new THREE.Group();
     root.add(turn);
 
@@ -78,49 +56,30 @@ function Rig({ cfg, onReady }: { cfg: DiverModelEntry; onReady: () => void }) {
 
   useEffect(() => {
     onReady();
-    return () => {
-      rig.mixer?.stopAllAction();
-    };
-
+    return () => rig.mixer?.stopAllAction();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rig]);
 
-  const spin = useRef(0);
   useFrame((state, dt) => {
     const { root, turn, mixer, height } = rig;
     const target = Math.min(view.width, view.height) * cfg.size;
     root.scale.setScalar(target / height);
     // one unit is one pixel, so the diver sits exactly where the swimming loop says
-    root.position.set(
-      pose.px - view.width / 2,
-      -(pose.py - view.height / 2),
-      0,
-    );
+    root.position.set(pose.px - view.width / 2, -(pose.py - view.height / 2), 0);
 
-    // turning round is a quick half-turn about the upright axis, not a sudden flip
-    const goal = pose.face === 1 ? 0 : Math.PI;
-    spin.current += (goal - spin.current) * Math.min(1, dt * 9);
-    turn.rotation.y = spin.current;
-
-    // the body tilts a little with the climb or dive, and breathes slowly even when still
     const t = state.clock.elapsedTime;
-    root.rotation.z = -pose.vy * 0.5 * pose.face + Math.sin(t * 1.3) * 0.03;
-    mixer?.update(dt * (pose.moving ? 1 : 0.45));
+    // screen angle is clockwise, three.js turns counter-clockwise, hence the minus
+    root.rotation.z = -pose.theta + (pose.swim ? Math.sin(t * 6) * 0.04 : 0);
+    // floating, the diver sways a little as it looks at the viewer
+    turn.rotation.y = pose.yaw + (pose.swim ? 0 : Math.sin(t * 0.8) * 0.12);
+    mixer?.update(dt * (pose.swim ? 1.7 : 0.7));
   });
 
   return <primitive object={rig.root} />;
 }
 
 /** The real 3D diver, drawn on its own see-through canvas right over the page. */
-export default function DiverModel({
-  cfg,
-  onReady,
-  onFail,
-}: {
-  cfg: DiverModelEntry;
-  onReady: () => void;
-  onFail: () => void;
-}) {
+export default function DiverModel({ cfg, onReady, onFail }: { cfg: DiverModelEntry; onReady: () => void; onFail: () => void }) {
   return (
     <Guard onFail={onFail}>
       <Canvas
@@ -129,12 +88,7 @@ export default function DiverModel({
         dpr={[1, 1.5]}
         gl={{ alpha: true, antialias: true }}
         camera={{ zoom: 1, position: [0, 0, 600], near: 0.1, far: 2000 }}
-        style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 21,
-          pointerEvents: "none",
-        }}
+        style={{ position: "fixed", inset: 0, zIndex: 21, pointerEvents: "none" }}
         aria-hidden
       >
         <ambientLight intensity={1.6} />
