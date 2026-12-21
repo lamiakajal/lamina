@@ -5,9 +5,9 @@ import { useT, type Key } from "@/lib/i18n";
 import { getRide, getServerRide, setRide, subscribeSub, type Ride } from "@/lib/sub";
 import { sonar } from "@/lib/sound";
 
-// The submarine drawing did not look real enough, so it is left out of the menu for now.
-// Set this to true to bring it back; the code for it is all still here.
-const SUBMARINE_ENABLED = false;
+// The submarine is a real-looking picture again, so it is back in the menu.
+// Set this to false to hide it.
+const SUBMARINE_ENABLED = true;
 
 const CHOICES: { ride: Exclude<Ride, "off">; label: Key }[] = [
   ...(SUBMARINE_ENABLED ? [{ ride: "sub" as const, label: "ride.sub" as Key }] : []),

@@ -27,6 +27,7 @@ function Cockpit() {
   const darkRef = useRef<HTMLDivElement>(null);
   const boatRef = useRef<HTMLDivElement>(null);
   const beamRef = useRef<HTMLDivElement>(null);
+  const face = useRef(1);
   const batRef = useRef<HTMLDivElement>(null);
   const presRef = useRef<HTMLSpanElement>(null);
   const sim = useRef({ x: 0, vx: 0, battery: 1 });
@@ -180,10 +181,14 @@ function Cockpit() {
         dark.style.transform = `translate3d(${px}px, ${SPOT_Y * h}px, 0) translate(-50%, -50%) scale(${power})`;
       }
       if (boatRef.current) {
-        boatRef.current.style.transform = `translate3d(${px - 46}px, ${SUB_Y * h - 28}px, 0) rotate(${(s.vx * 7).toFixed(2)}deg)`;
+        const bw = boatRef.current.offsetWidth;
+        const bh = boatRef.current.offsetHeight;
+        if (Math.abs(s.vx) > 0.04) face.current = s.vx > 0 ? 1 : -1;
+        boatRef.current.style.transform = `translate3d(${px - bw / 2}px, ${SUB_Y * h - bh / 2}px, 0) rotate(${(s.vx * 7).toFixed(2)}deg) scaleX(${face.current})`;
       }
       if (beamRef.current) {
-        const len = (SUB_Y - SPOT_Y) * h;
+        // the light comes from the top of the submarine, so it stops a little above its middle
+        const len = (SUB_Y - SPOT_Y) * h - (boatRef.current ? boatRef.current.offsetHeight * 0.3 : 0);
         beamRef.current.style.height = `${len}px`;
         beamRef.current.style.opacity = lampRef.current ? String(0.55 * power) : "0";
         beamRef.current.style.transform = `translate3d(${px - 70}px, ${SPOT_Y * h}px, 0)`;
@@ -242,18 +247,10 @@ function Cockpit() {
             clipPath: "polygon(42% 100%, 58% 100%, 100% 0, 0 0)",
           }}
         />
-        <div ref={boatRef} className="absolute left-0 top-0 h-14 w-[92px]">
-          <svg className="sub-bob" viewBox="0 0 92 56" width="92" height="56" fill="none">
-            <path d="M40 8h14l3 8H37z" fill="#16384a" stroke="#8fe3f0" strokeWidth="1.5" />
-            <rect x="44" y="1" width="3" height="8" fill="#8fe3f0" />
-            <ellipse cx="44" cy="34" rx="38" ry="17" fill="#e8b93c" stroke="#fff3c4" strokeWidth="1.5" />
-            <ellipse cx="44" cy="40" rx="38" ry="11" fill="#c89a22" opacity="0.55" />
-            <circle cx="28" cy="32" r="5.5" fill="#0b2a3a" stroke="#fff3c4" strokeWidth="1.5" />
-            <circle cx="46" cy="32" r="5.5" fill="#0b2a3a" stroke="#fff3c4" strokeWidth="1.5" />
-            <circle cx="64" cy="32" r="5.5" fill="#0b2a3a" stroke="#fff3c4" strokeWidth="1.5" />
-            <path d="M4 34 0 26v16z" fill="#c89a22" />
-            <circle cx="43" cy="14" r="2.2" fill={lampOn ? "#fff7c8" : "#46606e"} />
-          </svg>
+        <div ref={boatRef} className="absolute left-0 top-0 aspect-[1400/747] w-[clamp(170px,36vmin,300px)]">
+          {/* a real-looking research submarine; it faces right and turns round when steered left */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/rides/submarine.webp" alt="" draggable={false} className="sub-bob h-full w-full select-none object-contain" />
         </div>
       </div>
 

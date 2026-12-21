@@ -11,6 +11,8 @@ export const pose = {
   theta: 0,
   /** Turn about the body's own upright axis: 0 looks straight at the viewer, about 1.3 shows the side. */
   yaw: 0,
+  /** The picture divers only: how far the head tips up (-) or down (+), in radians. */
+  heading: 0,
   /** True while the diver is really swimming, false while it floats and looks at the viewer. */
   swim: false,
 };
