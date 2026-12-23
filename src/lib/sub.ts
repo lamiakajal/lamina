@@ -1,6 +1,6 @@
-// How the visitor is diving: not at all, in the submarine, or as a diver (man or woman).
+// How the visitor is diving: not at all, in the submarine, or as a diver (a photo of a man, or a 3D man or woman).
 // Off by default and never remembered.
-export type Ride = "off" | "sub" | "male" | "female";
+export type Ride = "off" | "sub" | "photo" | "male" | "female";
 
 let ride: Ride = "off";
 const listeners = new Set<() => void>();

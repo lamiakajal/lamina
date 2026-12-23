@@ -11,6 +11,7 @@ const SUBMARINE_ENABLED = true;
 
 const CHOICES: { ride: Exclude<Ride, "off">; label: Key }[] = [
   ...(SUBMARINE_ENABLED ? [{ ride: "sub" as const, label: "ride.sub" as Key }] : []),
+  { ride: "photo", label: "ride.photo" },
   { ride: "male", label: "ride.male" },
   { ride: "female", label: "ride.female" },
 ];

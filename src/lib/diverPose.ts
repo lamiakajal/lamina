@@ -15,4 +15,6 @@ export const pose = {
   heading: 0,
   /** True while the diver is really swimming, false while it floats and looks at the viewer. */
   swim: false,
+  /** True while the sprint is held: the kick is faster. */
+  boost: false,
 };

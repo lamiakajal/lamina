@@ -13,7 +13,18 @@ const HOLD_MS = 6500; // the least time spent at each layer
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** Reads a text aloud in the page's language, if this device has a voice for it. Never a voice of another language. */
-function speak(text: string, lang: string, onEnd: () => void): boolean {
+const VOICE_KEY = "lamina-voice";
+function savedVoice(): number {
+  try {
+    const v = Number(localStorage.getItem(VOICE_KEY));
+    if (localStorage.getItem(VOICE_KEY) !== null && Number.isFinite(v)) return clamp(v, 0, 1);
+  } catch {
+    // storage can be blocked; the voice then starts at full
+  }
+  return 1;
+}
+
+function speak(text: string, lang: string, volume: number, onEnd: () => void): boolean {
   const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
   if (!synth) return false;
   const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang));
@@ -23,6 +34,7 @@ function speak(text: string, lang: string, onEnd: () => void): boolean {
   u.voice = voice;
   u.lang = voice.lang;
   u.rate = 0.95;
+  u.volume = volume;
   u.onend = onEnd;
   u.onerror = onEnd;
   synth.speak(u);
@@ -48,6 +60,22 @@ function Tour() {
   const [done, setDone] = useState(false);
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
   const [narrate, setNarrate] = useState(canSpeak);
+  // how loud the reading voice is (0 to 1), remembered; a change is heard from the start of the current layer's story
+  const [voice, setVoice] = useState(1);
+  const [restart, setRestart] = useState(0);
+  const voiceRef = useRef(1);
+  voiceRef.current = voice;
+  useEffect(() => {
+    setVoice(savedVoice());
+  }, []);
+  const commitVoice = () => {
+    try {
+      localStorage.setItem(VOICE_KEY, String(voiceRef.current));
+    } catch {
+      // not remembered, fine
+    }
+    if (narrateRef.current) setRestart((n) => n + 1);
+  };
   const pausedRef = useRef(false);
   const narrateRef = useRef(narrate);
   pausedRef.current = paused;
@@ -118,7 +146,7 @@ function Tour() {
       // `spoken` stays false while the voice is still talking; with no voice there is nothing to wait for
       let spoken = true;
       if (narrateRef.current) {
-        const started = speak(`${z.title}. ${z.kicker}. ${z.body}`, lang, () => {
+        const started = speak(`${z.title}. ${z.kicker}. ${z.body}`, lang, voiceRef.current, () => {
           spoken = true;
         });
         spoken = !started;
@@ -158,9 +186,9 @@ function Tour() {
       window.clearTimeout(timer);
       stopSpeaking();
     };
-    // the layer number is the only thing that restarts the glide
+    // the layer number (or a change of voice volume) is the only thing that restarts the glide
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [i, done]);
+  }, [i, done, restart]);
 
   // at the end, a short goodbye and the tour closes itself
   useEffect(() => {
@@ -194,7 +222,7 @@ function Tour() {
           </>
         )}
       </div>
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         {!done && (
           <>
             <button type="button" aria-label={paused ? t("tour.play") : t("tour.pause")} aria-pressed={paused} onClick={() => setPaused((p) => !p)} className={round}>
@@ -233,6 +261,20 @@ function Tour() {
                   <path d="M11.6 6.6a3.4 3.4 0 0 1 0 4.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                 </svg>
               </button>
+            )}
+            {canSpeak && narrate && (
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={Math.round(voice * 100)}
+                aria-label={t("tour.volume")}
+                onChange={(e) => setVoice(Number(e.target.value) / 100)}
+                onPointerUp={commitVoice}
+                onKeyUp={commitVoice}
+                className="h-1.5 w-20 cursor-pointer accent-[#6fe3d4] sm:w-28"
+              />
             )}
           </>
         )}

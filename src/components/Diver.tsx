@@ -9,6 +9,7 @@ import { markSeen } from "@/lib/seen";
 import { pop } from "@/lib/sound";
 import { BY_FILE } from "@/lib/speciesByFile";
 import { getRide, getServerRide, subscribeSub } from "@/lib/sub";
+import { getServerTour, getTour, subscribeTour } from "@/lib/tour";
 import { stepAir, suitAt, type Suit } from "@/lib/diver";
 import { depthAt, pressureAt, store } from "@/lib/store";
 import { DIVER_MODELS } from "@/lib/diverModelList";
@@ -27,15 +28,23 @@ const Y_MIN = 0.22;
 const Y_MAX = 0.8;
 // the head leans at most this far from upright (radians) and the body turns this far to show its side
 const MAX_LEAN = 2.2;
-const SIDE_TURN = 1.25;
+const SIDE_TURN = 0.9; // three-quarter view: the face stays visible while the legs and arms show
 
 /** Diver mode: a person in a suit swims through the dark water with a torch. Tap or inspect an animal to read about it. */
 export default function Diver() {
   const ride = useSyncExternalStore(subscribeSub, getRide, getServerRide);
-  return ride === "male" || ride === "female" ? <Swimmer woman={ride === "female"} /> : null;
+  if (ride === "photo") return <Swimmer mode="photo" woman={false} />;
+  if (ride === "male" || ride === "female") return <Swimmer mode="3d" woman={ride === "female"} />;
+  return null;
 }
 
-function Swimmer({ woman }: { woman: boolean }) {
+// how close (px) the diver must get to an animal to catch up with it
+const CATCH = 70;
+// the search for animals looks at this grid of screen points
+const COLS = 10;
+const ROWS = 6;
+
+function Swimmer({ mode, woman }: { mode: "photo" | "3d"; woman: boolean }) {
   const { t } = useT();
   const darkRef = useRef<HTMLDivElement>(null);
   const figRef = useRef<HTMLDivElement>(null);
@@ -44,7 +53,14 @@ function Swimmer({ woman }: { woman: boolean }) {
   const presRef = useRef<HTMLSpanElement>(null);
   const depthRef = useRef<HTMLSpanElement>(null);
   const sim = useRef({ x: 0, y: 0.5, vx: 0, vy: 0, face: 1, air: 1, empty: false });
-  const held = useRef({ l: false, r: false, u: false, d: false });
+  const held = useRef({ l: false, r: false, u: false, d: false, b: false });
+  // chase mode: the diver picks an animal, swims up to it, then goes for the next one
+  const tour = useSyncExternalStore(subscribeTour, getTour, getServerTour);
+  const [chaseOn, setChaseOn] = useState(false);
+  const chaseRef = useRef(false);
+  chaseRef.current = chaseOn || tour;
+  const prey = useRef<{ file: string; x: number; y: number } | null>(null);
+  const recent = useRef(new Map<string, number>());
   const lampRef = useRef(true);
   // where a tap sent the diver (screen pixels), and how it is turned and which way the scroll is moving
   const target = useRef<{ x: number; y: number } | null>(null);
@@ -52,10 +68,10 @@ function Swimmer({ woman }: { woman: boolean }) {
   const suitRef = useRef<Suit>(suitAt(depthAt(store.current)));
   const [suit, setSuit] = useState<Suit>(suitRef.current);
   // a real 3D model, when there is one for this diver and the device is not in light mode
-  const cfg = DIVER_MODELS[woman ? "female" : "male"];
+  const cfg = mode === "3d" ? DIVER_MODELS[woman ? "female" : "male"] : null;
   const low = useLowPower();
-  // a picture diver comes first: it is light, so it also suits slow devices
-  const photo = DIVER_PHOTOS[woman ? "female" : "male"];
+  // the picture diver is light, so it also stands in for the 3D man on slow devices
+  const photo = mode === "photo" || (low && !woman) ? DIVER_PHOTOS.male : null;
   const [photoView, setPhotoView] = useState<"wait" | "ready" | "failed">("wait");
   const wantPhoto = !!photo && photoView !== "failed";
   const photoOn = wantPhoto && photoView === "ready";
@@ -132,17 +148,19 @@ function Swimmer({ woman }: { woman: boolean }) {
     const typing = (e: KeyboardEvent) => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as Element | null)?.tagName ?? "");
     const set = (e: KeyboardEvent, down: boolean) => {
       if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
-      if (e.code === "ArrowLeft" || e.code === "KeyA") held.current.l = down;
+      if (e.key === "Shift") held.current.b = down;
+      else if (e.code === "ArrowLeft" || e.code === "KeyA") held.current.l = down;
       else if (e.code === "ArrowRight" || e.code === "KeyD") held.current.r = down;
       else if (e.code === "KeyW") held.current.u = down;
       else if (e.code === "KeyS") held.current.d = down;
       else if (down && !e.repeat && e.code === "KeyL") lampToggleRef.current();
       else if (down && !e.repeat && e.code === "KeyE") inspectRef.current();
+      else if (down && !e.repeat && e.code === "KeyC") setChaseOn((c) => !c);
     };
     const onDown = (e: KeyboardEvent) => set(e, true);
     const onUp = (e: KeyboardEvent) => set(e, false);
     const release = () => {
-      held.current = { l: false, r: false, u: false, d: false };
+      held.current = { l: false, r: false, u: false, d: false, b: false };
     };
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);
@@ -154,16 +172,53 @@ function Swimmer({ woman }: { woman: boolean }) {
     };
   }, []);
 
-  // a tap on the water, or on an animal, sends the diver there. Buttons, links and cards are left alone.
+  // the water answers to a mouse or a finger: a tap sends the diver there, and a mouse held down keeps it following the pointer.
+  // Buttons, links and cards are left alone, and a finger that drags is scrolling the page, so it is not a command.
   useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      const el = e.target as Element | null;
-      if (!el || el.closest("button, a, input, textarea, select, label, .glass, [role='dialog']")) return;
-      target.current = { x: e.clientX, y: e.clientY };
+    let down: { x: number; y: number; mouse: boolean } | null = null;
+    const free = (el: Element | null) => !!el && !el.closest("button, a, input, textarea, select, label, .glass, [role='dialog']");
+    const go = (x: number, y: number) => {
+      target.current = { x, y };
+      prey.current = null;
+      setChaseOn(false);
     };
-    window.addEventListener("click", onClick);
-    return () => window.removeEventListener("click", onClick);
+    const onDown = (e: PointerEvent) => {
+      if (e.button > 0 || !free(e.target as Element | null)) return;
+      down = { x: e.clientX, y: e.clientY, mouse: e.pointerType === "mouse" };
+      if (down.mouse) go(e.clientX, e.clientY);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (down?.mouse && e.buttons & 1) go(e.clientX, e.clientY);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (down && !down.mouse && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12) go(e.clientX, e.clientY);
+      down = null;
+    };
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
   }, []);
+
+  // catching up with an animal: a short sound, its name, and it counts as met
+  const catchRef = useRef((file: string) => {
+    void file;
+  });
+  catchRef.current = (file: string) => {
+    const found = BY_FILE.get(file);
+    recent.current.set(file, performance.now() + 25000);
+    if (!found) return;
+    pop();
+    markSeen(found.name);
+    setMet((prev) => (prev.includes(file) ? prev : [...prev, file]));
+    setMsg(found.name);
+  };
 
   // the loop: swimming, air, the suit, and moving the dark layer with the torch
   useEffect(() => {
@@ -198,7 +253,61 @@ function Swimmer({ woman }: { woman: boolean }) {
       const rising = n.dd < -8;
 
       const keyed = hd.l || hd.r || hd.u || hd.d;
-      if (keyed) target.current = null;
+      if (keyed) {
+        target.current = null;
+        prey.current = null;
+      }
+      // chase: look over the screen for animals, go for the nearest one that was not caught lately
+      if (chaseRef.current && !s.empty && !keyed) {
+        const px0 = (s.x * 0.5 + 0.5) * w;
+        const py0 = s.y * h;
+        if (frame % 10 === 0 || !prey.current) {
+          const seen = new Map<string, { x: number; y: number; n: number }>();
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              const sx = ((c + 0.5) / COLS) * w;
+              const sy = (Y_MIN - 0.04 + ((r + 0.5) / ROWS) * (Y_MAX - Y_MIN + 0.08)) * h;
+              const hit = findAt((sx / w) * 2 - 1, -((sy / h) * 2 - 1));
+              if (!hit) continue;
+              const e = seen.get(hit.file) ?? { x: 0, y: 0, n: 0 };
+              e.x += sx;
+              e.y += sy;
+              e.n++;
+              seen.set(hit.file, e);
+            }
+          }
+          const nowMs = performance.now();
+          let best: { file: string; x: number; y: number } | null = null;
+          let bestD = Infinity;
+          seen.forEach((e, file) => {
+            if ((recent.current.get(file) ?? 0) > nowMs) return;
+            const x = e.x / e.n;
+            const y = e.y / e.n;
+            const d = Math.hypot(x - px0, y - py0);
+            if (d < bestD) {
+              bestD = d;
+              best = { file, x, y };
+            }
+          });
+          const keep: { file: string; x: number; y: number } | null = prey.current;
+          const kept = keep ? seen.get(keep.file) : undefined;
+          if (keep && kept) prey.current = { file: keep.file, x: kept.x / kept.n, y: kept.y / kept.n };
+          else prey.current = best;
+          // nothing in sight: wander to a new spot now and then
+          if (!prey.current && frame % 90 === 0) {
+            target.current = { x: (0.12 + Math.random() * 0.76) * w, y: (Y_MIN + Math.random() * (Y_MAX - Y_MIN)) * h };
+          }
+        }
+        const pr: { file: string; x: number; y: number } | null = prey.current;
+        if (pr) {
+          target.current = { x: pr.x, y: pr.y };
+          if (Math.hypot(pr.x - px0, pr.y - py0) < CATCH) {
+            catchRef.current(pr.file);
+            prey.current = null;
+            target.current = null;
+          }
+        }
+      }
       // out of air: no steering, the diver floats up a little until the tank has some air again
       let ix = s.empty ? 0 : (hd.r ? 1 : 0) - (hd.l ? 1 : 0);
       let iy = s.empty ? -0.25 : (hd.d ? 1 : 0) - (hd.u ? 1 : 0);
@@ -219,8 +328,10 @@ function Swimmer({ woman }: { woman: boolean }) {
         }
       }
       const moving = keyed || !!tg || diving || rising;
-      s.vx += ix * 3 * dt;
-      s.vy += iy * 1.5 * dt;
+      const boost = hd.b && !s.empty;
+      const sp = boost ? 1.9 : 1;
+      s.vx += ix * 3.4 * sp * dt;
+      s.vy += iy * 1.7 * sp * dt;
       s.vx *= Math.pow(0.05, dt);
       s.vy *= Math.pow(0.05, dt);
       s.x += s.vx * dt;
@@ -256,6 +367,7 @@ function Swimmer({ woman }: { woman: boolean }) {
       pose.yaw = n.yaw;
       pose.heading = n.heading;
       pose.swim = swim;
+      pose.boost = boost && swim;
 
       const su = suitAt(depth);
       if (su !== suitRef.current) {
@@ -266,7 +378,7 @@ function Swimmer({ woman }: { woman: boolean }) {
       }
 
       const was = s.empty;
-      const air = stepAir(s.air, s.empty, su, moving, dt);
+      const air = stepAir(s.air, s.empty, su, moving, boost ? dt * 1.8 : dt);
       s.air = air.air;
       s.empty = air.empty;
       if (s.empty && !was) sayRef.current(tRef.current("diver.low"));
@@ -312,7 +424,7 @@ function Swimmer({ woman }: { woman: boolean }) {
 
   const round =
     "pointer-events-auto grid h-11 w-11 touch-none select-none place-items-center rounded-full border border-white/60 bg-white/10 text-white backdrop-blur-sm transition active:scale-95 hover:border-aqua hover:bg-white/20";
-  const hold = (key: "l" | "r" | "u" | "d") => ({
+  const hold = (key: "l" | "r" | "u" | "d" | "b") => ({
     onPointerDown: (e: React.PointerEvent) => {
       e.currentTarget.setPointerCapture(e.pointerId);
       held.current[key] = true;
@@ -408,6 +520,24 @@ function Swimmer({ woman }: { woman: boolean }) {
           >
             <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
               <path d="M6.5 14.5h5M7 12.5h4M9 1.8a4.6 4.6 0 0 0-2.6 8.4c.4.3.6.8.6 1.3v1h4v-1c0-.5.2-1 .6-1.3A4.6 4.6 0 0 0 9 1.8Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            aria-label={t("diver.chase")}
+            aria-pressed={chaseOn}
+            onClick={() => setChaseOn((c) => !c)}
+            className={`${round} ${chaseOn || tour ? "!border-aqua !bg-white/25" : ""}`}
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+              <circle cx="9" cy="9" r="5.6" stroke="currentColor" strokeWidth="1.5" />
+              <circle cx="9" cy="9" r="1.6" fill="currentColor" />
+              <path d="M9 1.5v3M9 13.5v3M1.5 9h3M13.5 9h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </button>
+          <button type="button" aria-label={t("diver.boost")} className={round} {...hold("b")}>
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
+              <path d="M10 1.8 4 10h4.2L7.6 16.2 14 7.6H9.8z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
             </svg>
           </button>
           <button type="button" aria-label={t("diver.inspect")} onClick={inspect} className={round}>

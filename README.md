@@ -224,8 +224,8 @@ Bug reports and suggestions are welcome. Please read [CONTRIBUTING.md](CONTRIBUT
 - Depth and pressure figures are rounded. For real data see [NOAA Ocean Exploration](https://oceanexplorer.noaa.gov).
 - Marine imagery and video loops are AI-generated illustrations of real species and places.
 - Live sea data from [Open-Meteo](https://open-meteo.com/) (Copernicus Marine, ECMWF).
-- Spare 3D model, not shown on the site right now: diver (man) [Diver guy...](https://sketchfab.com/3d-models/diver-guy-48a6cb8ec85c4282a972b7024ab796b1) by Vincent Decc, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Textures were made smaller for the web.
-- Spare 3D model, not shown on the site right now: diver (woman) [Diver Aquatekk [Depth]](https://sketchfab.com/3d-models/diver-aquatekk-depth-98fefbd132974f28a44abb758eb1468b) by mark2580, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Textures were made smaller for the web; the model is otherwise unchanged.
+- 3D diver (man): [Diver guy...](https://sketchfab.com/3d-models/diver-guy-48a6cb8ec85c4282a972b7024ab796b1) by Vincent Decc, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Textures were made smaller for the web.
+- 3D diver (woman): [Diver Aquatekk [Depth]](https://sketchfab.com/3d-models/diver-aquatekk-depth-98fefbd132974f28a44abb758eb1468b) by mark2580, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Textures were made smaller for the web; the model is otherwise unchanged.
 - Fonts are open source under the SIL Open Font License.
 
 ## Author
