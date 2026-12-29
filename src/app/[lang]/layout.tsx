@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { IBM_Plex_Mono, Instrument_Serif, Manrope } from "next/font/google";
 import "../globals.css";
+import ErrorReporting from "@/components/ErrorReporting";
 import JsonLd from "@/components/JsonLd";
 import PwaRegister from "@/components/PwaRegister";
 import { SITE } from "@/lib/site";
@@ -100,6 +101,7 @@ export default async function RootLayout({ children, params }: Props) {
         {/* how fast the page really feels on visitors' phones: loading, layout jumps and tap delay, no personal data */}
         <SpeedInsights />
         <PwaRegister />
+        <ErrorReporting />
       </body>
     </html>
   );

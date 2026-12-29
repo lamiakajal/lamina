@@ -25,6 +25,10 @@ Open `https://<your-site>/admin`, sign in, and the list appears.
 
 The Google button only appears when `AUTH_GOOGLE_ID` is set. A Google account still has to be on `ADMIN_EMAILS` and have a verified email.
 
+## Numbers
+
+Above the list the page shows all-time, last-30-day and last-7-day totals, a bar chart of the last 14 days (UTC) and a breakdown by role. They come from the sign-ups already in the database; nothing extra is tracked. The chart counts the newest 1000 sign-ups.
+
 ## Notes
 
 - A login lasts 8 hours.

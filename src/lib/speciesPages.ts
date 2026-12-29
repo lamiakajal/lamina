@@ -29,3 +29,11 @@ export const PAGE_BY_SLUG: ReadonlyMap<string, SpeciesPage> = new Map(SPECIES_PA
 /** English is at /species/..., the others under their code. */
 export const speciesPath = (lang: LangCode, slug: string) =>
   lang === DEFAULT_LANG ? `/species/${slug}` : `/${lang}/species/${slug}`;
+
+/** The animal before and after this one in the field guide. The list wraps round, so there is always one of each. */
+export function neighbours(slug: string): { prev: SpeciesPage; next: SpeciesPage } | null {
+  const i = SPECIES_PAGES.findIndex((p) => p.slug === slug);
+  if (i < 0 || SPECIES_PAGES.length < 2) return null;
+  const n = SPECIES_PAGES.length;
+  return { prev: SPECIES_PAGES[(i - 1 + n) % n], next: SPECIES_PAGES[(i + 1) % n] };
+}

@@ -23,6 +23,8 @@ export type BadgeId = (typeof BADGES)[number]["id"];
 const REAL = new Set(ZONES.flatMap((z) => z.species.map((s) => s.name)));
 const LEGEND_NAMES = new Set(LEGENDS.map((s) => s.name));
 export const REAL_COUNT = REAL.size;
+/** True for the names of real animals (the legends do not count). */
+export const isRealAnimal = (name: string) => REAL.has(name);
 
 /** Which badges these numbers deserve. The "captain", "photographer" and "diver" ones are unlocked directly. */
 export function earnedBy(input: { depth: number; seen: readonly string[]; quizBest: number }): BadgeId[] {

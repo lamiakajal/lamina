@@ -28,7 +28,7 @@ export default function Hero() {
           <button
             type="button"
             onClick={() => setTour(true)}
-            className="attract inline-flex items-center gap-3 rounded-full border border-aqua/80 bg-aqua/10 px-6 py-3 text-sm tracking-wide text-aqua backdrop-blur-sm transition hover:bg-aqua/20 hover:shadow-[0_0_20px_rgba(111,227,212,0.5)]"
+            className="attract inline-flex items-center gap-3 rounded-full border border-aqua bg-aqua px-6 py-3 text-sm font-semibold tracking-wide text-[#03212a] shadow-[0_0_22px_rgba(111,227,212,0.55)] transition hover:bg-[#bff7ef] hover:shadow-[0_0_30px_rgba(111,227,212,0.85)]"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
               <path d="M3 2v10l9-5z" fill="currentColor" />

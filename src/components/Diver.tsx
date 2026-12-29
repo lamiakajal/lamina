@@ -13,14 +13,12 @@ import { getServerTour, getTour, subscribeTour } from "@/lib/tour";
 import { stepAir, suitAt, type Suit } from "@/lib/diver";
 import { depthAt, pressureAt, store } from "@/lib/store";
 import { DIVER_MODELS } from "@/lib/diverModelList";
-import { DIVER_PHOTOS } from "@/lib/diverPhotos";
 import { pose } from "@/lib/diverPose";
 import { useLowPower } from "@/lib/power";
 import DiverFigure from "./DiverFigure";
 
 // the real model loads only when someone actually becomes a diver
 const DiverModel = dynamic(() => import("./DiverModel"), { ssr: false });
-const DiverPhoto = dynamic(() => import("./DiverPhoto"), { ssr: false });
 
 const DARK = "1 6 10";
 // how far up and down the diver may swim, as a share of the screen height
@@ -33,8 +31,7 @@ const SIDE_TURN = 0.9; // three-quarter view: the face stays visible while the l
 /** Diver mode: a person in a suit swims through the dark water with a torch. Tap or inspect an animal to read about it. */
 export default function Diver() {
   const ride = useSyncExternalStore(subscribeSub, getRide, getServerRide);
-  if (ride === "photo") return <Swimmer mode="photo" woman={false} />;
-  if (ride === "male" || ride === "female") return <Swimmer mode="3d" woman={ride === "female"} />;
+  if (ride === "male" || ride === "female") return <Swimmer woman={ride === "female"} />;
   return null;
 }
 
@@ -44,7 +41,7 @@ const CATCH = 70;
 const COLS = 10;
 const ROWS = 6;
 
-function Swimmer({ mode, woman }: { mode: "photo" | "3d"; woman: boolean }) {
+function Swimmer({ woman }: { woman: boolean }) {
   const { t } = useT();
   const darkRef = useRef<HTMLDivElement>(null);
   const figRef = useRef<HTMLDivElement>(null);
@@ -56,7 +53,8 @@ function Swimmer({ mode, woman }: { mode: "photo" | "3d"; woman: boolean }) {
   const held = useRef({ l: false, r: false, u: false, d: false, b: false });
   // chase mode: the diver picks an animal, swims up to it, then goes for the next one
   const tour = useSyncExternalStore(subscribeTour, getTour, getServerTour);
-  const [chaseOn, setChaseOn] = useState(false);
+  // the diver starts on autopilot: it looks for animals by itself until the visitor takes over
+  const [chaseOn, setChaseOn] = useState(true);
   const chaseRef = useRef(false);
   chaseRef.current = chaseOn || tour;
   const prey = useRef<{ file: string; x: number; y: number } | null>(null);
@@ -68,20 +66,13 @@ function Swimmer({ mode, woman }: { mode: "photo" | "3d"; woman: boolean }) {
   const suitRef = useRef<Suit>(suitAt(depthAt(store.current)));
   const [suit, setSuit] = useState<Suit>(suitRef.current);
   // a real 3D model, when there is one for this diver and the device is not in light mode
-  const cfg = mode === "3d" ? DIVER_MODELS[woman ? "female" : "male"] : null;
+  const cfg = DIVER_MODELS[woman ? "female" : "male"];
   const low = useLowPower();
-  // the picture diver is light, so it also stands in for the 3D man on slow devices
-  const photo = mode === "photo" || (low && !woman) ? DIVER_PHOTOS.male : null;
-  const [photoView, setPhotoView] = useState<"wait" | "ready" | "failed">("wait");
-  const wantPhoto = !!photo && photoView !== "failed";
-  const photoOn = wantPhoto && photoView === "ready";
-  const onPhotoReady = useCallback(() => setPhotoView("ready"), []);
-  const onPhotoFail = useCallback(() => setPhotoView("failed"), []);
-  const wantModel = !!cfg && !low && !wantPhoto;
+  const wantModel = !!cfg && !low;
   const [view, setView] = useState<"wait" | "ready" | "failed">("wait");
   const modelOn = wantModel && view === "ready";
   const modelRef = useRef(false);
-  modelRef.current = wantModel || wantPhoto;
+  modelRef.current = wantModel;
   const onReady = useCallback(() => setView("ready"), []);
   const onFail = useCallback(() => setView("failed"), []);
   const [lampOn, setLampOn] = useState(true);
@@ -146,13 +137,18 @@ function Swimmer({ mode, woman }: { mode: "photo" | "3d"; woman: boolean }) {
   // Up and down arrows are left alone so the page can still scroll with them.
   useEffect(() => {
     const typing = (e: KeyboardEvent) => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as Element | null)?.tagName ?? "");
+    // steering by hand ends the autopilot; C hands the diver back to it
+    const steer = (k: "l" | "r" | "u" | "d", down: boolean) => {
+      held.current[k] = down;
+      if (down) setChaseOn(false);
+    };
     const set = (e: KeyboardEvent, down: boolean) => {
       if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
       if (e.key === "Shift") held.current.b = down;
-      else if (e.code === "ArrowLeft" || e.code === "KeyA") held.current.l = down;
-      else if (e.code === "ArrowRight" || e.code === "KeyD") held.current.r = down;
-      else if (e.code === "KeyW") held.current.u = down;
-      else if (e.code === "KeyS") held.current.d = down;
+      else if (e.code === "ArrowLeft" || e.code === "KeyA") steer("l", down);
+      else if (e.code === "ArrowRight" || e.code === "KeyD") steer("r", down);
+      else if (e.code === "KeyW") steer("u", down);
+      else if (e.code === "KeyS") steer("d", down);
       else if (down && !e.repeat && e.code === "KeyL") lampToggleRef.current();
       else if (down && !e.repeat && e.code === "KeyE") inspectRef.current();
       else if (down && !e.repeat && e.code === "KeyC") setChaseOn((c) => !c);
@@ -428,6 +424,7 @@ function Swimmer({ mode, woman }: { mode: "photo" | "3d"; woman: boolean }) {
     onPointerDown: (e: React.PointerEvent) => {
       e.currentTarget.setPointerCapture(e.pointerId);
       held.current[key] = true;
+      if (key !== "b") setChaseOn(false);
     },
     onPointerUp: () => {
       held.current[key] = false;
@@ -455,14 +452,12 @@ function Swimmer({ mode, woman }: { mode: "photo" | "3d"; woman: boolean }) {
         />
       </div>
 
-      {/* the picture diver */}
-      {wantPhoto && photo && <DiverPhoto cfg={photo} onReady={onPhotoReady} onFail={onPhotoFail} />}
 
       {/* the real 3D diver, if there is one */}
       {wantModel && view !== "failed" && cfg && <DiverModel cfg={cfg} onReady={onReady} onFail={onFail} />}
 
       {/* the drawn diver: used when there is no model, while it loads, or if it fails */}
-      <div aria-hidden className={`pointer-events-none fixed inset-0 z-[21] ${modelOn || photoOn ? "hidden" : ""}`}>
+      <div aria-hidden className={`pointer-events-none fixed inset-0 z-[21] ${modelOn ? "hidden" : ""}`}>
         <div ref={figRef} className="absolute left-0 top-0 h-[70px] w-[130px]">
           <div ref={faceRef} className="h-full w-full">
             <DiverFigure suit={suit} woman={woman} lamp={lampOn} />
@@ -482,7 +477,7 @@ function Swimmer({ mode, woman }: { mode: "photo" | "3d"; woman: boolean }) {
               <span ref={airRef} className="block h-full origin-left rounded-full bg-aqua" />
             </span>
           </div>
-          {!modelOn && !photoOn && (
+          {!modelOn && (
             <div className="mt-2 flex items-center justify-between">
               <span>{t("diver.suit")}</span>
               <span>{t(suit === "pressure" ? "diver.pressure" : "diver.wet")}</span>

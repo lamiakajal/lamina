@@ -7,7 +7,7 @@ import { rise, whoosh } from "@/lib/sound";
 import { LaminaMark } from "./LaminaLogo";
 import SoundToggle from "./SoundToggle";
 
-const RISE_MS = 2800; // the water takes this long to reach the top, whatever the page is doing
+const RISE_MS = 1900; // the water takes this long to reach the top, whatever the page is doing
 const HOLD = 88; // it waits here if the page is not ready yet
 const FINISH_MS = 900;
 const SLIT_MS = 1150;

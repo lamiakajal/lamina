@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LANGS } from "../src/lib/i18n/lang";
 import { speciesText } from "../src/lib/i18n/content/lookup";
-import { PAGE_BY_SLUG, SPECIES_PAGES, speciesPath } from "../src/lib/speciesPages";
+import { PAGE_BY_SLUG, SPECIES_PAGES, neighbours, speciesPath } from "../src/lib/speciesPages";
 import { ZONES } from "../src/lib/zones";
 
 test("every real animal gets a page with a clean, unique address", () => {
@@ -30,4 +30,13 @@ test("every page has a translated name and note in every language", () => {
       assert.ok(t.name.trim() && t.note.trim(), `${l.code} ${p.slug}`);
     }
   }
+});
+
+test("every animal has a previous and a next one, and the list wraps round", () => {
+  const first = SPECIES_PAGES[0];
+  const last = SPECIES_PAGES[SPECIES_PAGES.length - 1];
+  assert.equal(neighbours(first.slug)?.prev.slug, last.slug);
+  assert.equal(neighbours(last.slug)?.next.slug, first.slug);
+  assert.equal(neighbours(first.slug)?.next.slug, SPECIES_PAGES[1].slug);
+  assert.equal(neighbours("no-such-animal"), null);
 });

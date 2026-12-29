@@ -10,7 +10,14 @@ The site sends a `Content-Security-Policy-Report-Only` header. In this mode the 
 
 No such messages means the policy is safe to enforce.
 
+## What is enforced already
+
+`object-src 'none'` (no plug-ins) and `base-uri 'self'` (no injected `<base>` tag) are enforced on every page, because they cannot break the site. The rest of the policy is only reported until you switch it on.
+
 ## Enforce it
+
+The simplest way: in Vercel, open the project's **Settings, Environment Variables**, add `CSP_ENFORCE` with the value `1`, and redeploy. Remove it to go back to report-only. (Or rename the header by hand, as below.)
+
 
 In `next.config.ts` change the header name `Content-Security-Policy-Report-Only` to `Content-Security-Policy`. If a message did appear, add that source to the matching directive first (for example a new image host to `img-src`).
 

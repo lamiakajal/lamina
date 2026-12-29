@@ -250,7 +250,7 @@ function Cockpit() {
         <div ref={boatRef} className="absolute left-0 top-0 aspect-[1400/747] w-[clamp(170px,36vmin,300px)]">
           {/* a real-looking research submarine; it faces right and turns round when steered left */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/rides/submarine.webp" alt="" draggable={false} className="sub-bob h-full w-full select-none object-contain" />
+          <img src="/images/rides/submarine.webp" alt="" width={1400} height={747} draggable={false} className="sub-bob h-full w-full select-none object-contain" />
         </div>
       </div>
 

@@ -4,10 +4,70 @@ All notable changes to this project are listed here.
 
 ## Unreleased
 
+### Added (leaderboard)
+- A "Top divers" board under the dive log: animals met, deepest point and best quiz score. Nobody types a name: each browser gets a made-up one such as "Brave Narwhal 482", so no personal details and no rude words. Only that name and three numbers are sent. The numbers are reported by the browser, so the board is for fun. Scores only go up, there is a limit of 8 saves per IP per hour, and the board holds at most 5000 rows. It needs `MONGODB_URI`; without it the section says the board is not switched on. Details in `docs/LEADERBOARD.md`.
+
+### Added (fast facts)
+- Animal pages show a "Fast facts" box for 23 animals where the figure is well known: the longest length and the IUCN Red List category, with a link to the live list. Animals without an entry show nothing. Check `src/lib/factSheet.ts` against iucnredlist.org now and then, because categories change.
+
+### Added (missions and a browser test)
+- Daily missions: three small goals that change every day (meet some new animals, reach a depth, meet a new animal in one layer). Progress bars sit under "Today in the ocean", and a pop-up appears when one is done. They are counted from the visitor's own day and kept in this browser only (`lamina-missions`).
+- A browser test (`tests-e2e/smoke.mjs`, run by `.github/workflows/e2e.yml`): opens the real site, checks the languages, an animal page and a 404, the search, sitemap and manifest, and that a phone does not scroll sideways. It is allowed to fail at first; remove `continue-on-error` once it has been green for a while.
+
+### Added (admin numbers)
+- `/admin` shows sign-up numbers above the list: all time, last 30 and 7 days, a 14-day bar chart and who joins (by role). Worked out from the existing sign-ups, so nothing new is collected or stored.
+
+### Added (daily and compare)
+- "Today in the ocean": on the home page, one animal and one fact that change every day (the same for everyone, counted in UTC). A button shows another fact. Six facts, translated into all seven languages.
+- Each animal page can compare that animal with any other: layer, depth range, how many metres deeper one lives, and each one's note.
+
+### Docs
+- README starts with a plain-words "What is Lamina?" section: what it is, its type and category, who it is for.
+- Search has a "Surprise me" row that opens a random animal.
+- README lists the new features (animal pages, search, guided dive, zone arrivals), the new environment variables and `npm test`; `.env.example` lists the Sentry and CSP settings.
+
+### Added (search, share cards, install)
+- Search anywhere: press `/` or Ctrl+K (Cmd+K) to find an animal by its name in the current language, its English name or its Latin name (accents ignored), or jump straight to a layer. Arrow keys, Enter and Esc work, and it is announced to screen readers. The footer has a link for touch screens.
+- Every animal page now has its own share card (name, Latin name, layer and depth range, in that layer's water colours) for WhatsApp, Facebook, LinkedIn and X.
+- "Install the app" button in the footer, shown only when the browser allows it. The installed icon also gets shortcuts to the field guide and the quiz.
+- Animal pages: breadcrumb structured data (Lamina, layer, animal) for search engines.
+
+### Changed (speed and touch)
+- The diver, submarine, guided dive and animal card load their code after the page is up, which means less script to run at the start.
+- Touch screens: taps respond at once (no 300 ms wait, no grey flash) and the footer links are taller targets.
+
+### Changed (from the first PageSpeed report: desktop 78, mobile 84, accessibility 97, SEO 92)
+- "Read more" links in the field guide now also carry the animal's name (hidden, for screen readers and search engines), which Lighthouse listed as 85 links without descriptive text.
+- Links inside paragraphs are underlined, so they do not rely on colour alone.
+- Browser source maps are published, so Lighthouse stops flagging them and Sentry stack traces are readable.
+- Images got width and height (no layout shift). The 3D animals start once the page has loaded and the browser is idle, so text and buttons work first (less blocking time). Phones preload two video loops instead of four.
+
+### Changed
+- The opening water-rise now takes 1.9 seconds instead of 2.8 (it still waits if the page is not ready). Lighthouse counts that dark screen as an empty page, so this helps the Speed Index.
+- The four heaviest background videos (surface, sunbeams, reef, sand floor) were re-encoded: about 2.1 MB less to download, with no visible difference.
+
 ### Added
+- Animal pages: links to the previous and next animal (so a visitor can keep going), and structured data (schema.org Article about the animal) for search engines.
+- A friendly, translated "page not found" page in the site's look.
+- Zone arrival: crossing into a new layer shows its number, name and depth range in the middle of the screen for a moment.
+- Sentry without the SDK: set `NEXT_PUBLIC_SENTRY_DSN` and browser and server errors are sent to Sentry by a tiny built-in sender (`src/lib/sentry.ts`, `src/instrumentation.ts`). Nothing happens without it. The Content-Security-Policy allows that one host.
+- Content-Security-Policy: `object-src 'none'` and `base-uri 'self'` are now enforced on every page. Setting `CSP_ENFORCE=1` on Vercel enforces the whole policy; otherwise it stays report-only. See `docs/CSP.md`.
+- Animal page photo is loaded with high priority (it is the largest thing on the page).
+- Animal pages: each layer has its own water colour, slow marine snow, and a depth bar (surface to 11,000 m) with the animal's range lit up. All drawn on the server, no extra script.
+- Quiz result: a medal for four or more right, and a dot for each question that pops in (aqua for right, rose for wrong).
+- New README banner, made from the site's own video frames and animal photos, and a Mockups section (home page, Midnight zone, field guide, phones, certificate). `scripts/make-readme-art.py` redraws them. The old `docs/banner.svg` is no longer used.
+- Page transitions: going between the home page and an animal's page now fades smoothly in browsers that support cross-page view transitions (Chrome and Edge); others load the page as before. Motion is off when reduced motion is asked for.
+- Small touches: buttons give a little under the finger, headings break into balanced lines.
+- Live sea card: pick the North Atlantic, the Bay of Bengal, the Mariana Trench or the Coral Triangle (remembered in this browser). Each shows its own live surface temperature and wave height and a fact about that sea. `/api/ocean?place=` only accepts those four ids.
+- A small chart of temperature and pressure by depth, using the live surface value, with a marker that follows how far down the visitor has scrolled.
+- Dive Log certificate: a name field and a button draw a certificate (deepest milestone, animals met, badges, date) and save it as a PNG. It is drawn in the browser and nothing is uploaded; the name is only kept in this browser. Works in all seven languages, right-to-left included.
+- Depth grading: slanting shafts of sunlight that fade out by about 800 m, and a vignette that closes in towards the bottom. Only two opacity values change; the sunlight is left out in Light mode.
+- The diver now starts on autopilot, like a game playing itself: it looks for animals and swims to them. Steering by hand (keys, arrow buttons, tapping or holding the water) takes over, and the Auto button or C hands it back.
+- The Guided dive voice looks for a man's voice first (by name, since devices do not say) and lowers the pitch of any other voice, so the narrator is a man on phones and computers alike. The Guided dive button is now solid aqua so it stands out from the water.
+- Error handling: a broken 3D scene, video, diver or tour no longer takes the page down (`Safe`); a broken page shows a friendly, translated error page with retry (`error.tsx`), with a last safety net for the layout (`global-error.tsx`). All errors go through `src/lib/report.ts`, which is ready for Sentry or any log endpoint. See `docs/ERRORS.md`.
 - The dive-mode button and the Guided dive button now glow and pulse to invite a click. The dive-mode button also shows a short label after a few seconds until it has been used once (remembered in the browser).
-- Picture diver and submarine: a real-looking photo of a man in diving gear (a wave runs along the body while it swims, and the head tips with the direction) and a real-looking research submarine, both made smaller for the web. `scripts/key-green.py` turns a picture on a green background into a see-through one.
-- The dive menu now has Submarine, Diver (photo), Diver man 3D and Diver woman 3D. The 3D divers face the viewer when still and turn three-quarters when swimming; their legs kick, knees bend and arms swing (worked out by code, since the man's model has no animation of its own).
+- Real-looking research submarine picture, made smaller for the web. `scripts/key-green.py` turns a picture on a green background into a see-through one.
+- The dive menu now has Submarine, Diver man 3D and Diver woman 3D. The 3D divers face the viewer when still and turn three-quarters when swimming; their legs kick, knees bend and arms swing (worked out by code, since the man's model has no animation of its own).
 - Game-like diver: press and hold the mouse on the water and the diver follows it; a tap sends it there; A/D/W/S or the arrow buttons steer; Shift or the lightning button sprints (uses air faster). The target button (or C) makes the diver chase animals one after another and count each as met. During the Guided dive the diver does this by itself.
 - Guided dive: a volume slider for the reading voice, remembered in this browser. A change is heard from the start of the current story.
 - Diver mode: the submarine button now opens a small menu with Submarine, Diver (man) and Diver (woman). The diver is a person in a wetsuit with a tank, mask and fins who swims sideways and up and down (A/D or the side arrows, W/S, or the on-screen buttons) with a torch in the dark water. Below 100 m the diver puts on a hard pressure suit. A tank gauge replaces the battery: it runs down, and when empty the diver drifts and breathes again slowly. Tap an animal or press E (or the magnifier) to open its card. New badge "Real diver". Stylised drawing for now; the pure rules are in `src/lib/diver.ts`.

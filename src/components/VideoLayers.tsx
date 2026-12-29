@@ -53,13 +53,15 @@ const LAYERS: Layer[] = [
   { name: "finale-deep", blend: "normal", opacity: (_t, after) => 0.95 * after },
 ];
 
-// the first few loops load straight away, the rest a little later
+// the first few loops load straight away, the rest a little later (fewer on phones, to save data)
 const FIRST = 4;
+const FIRST_SMALL = 2;
 
 export default function VideoLayers() {
   const refs = useRef<(HTMLVideoElement | null)[]>([]);
   const [allowed, setAllowed] = useState(false);
   const small = useLowPower(); // phones, weaker devices and the "light" choice get the smaller copies
+  const first = small ? FIRST_SMALL : FIRST;
 
   // skip the heavy loops when someone has asked their browser to save data
   useEffect(() => {
@@ -122,19 +124,19 @@ export default function VideoLayers() {
     const timers: number[] = [];
     const warm = () => {
       refs.current.forEach((v, i) => {
-        if (!v || i < FIRST) return;
+        if (!v || i < first) return;
         timers.push(
           window.setTimeout(() => {
             v.preload = "auto";
             v.load();
-          }, 1500 * (i - FIRST + 1)),
+          }, 1500 * (i - first + 1)),
         );
       });
     };
     if (document.readyState === "complete") timers.push(window.setTimeout(warm, 2500));
     else window.addEventListener("load", () => timers.push(window.setTimeout(warm, 2500)), { once: true });
     return () => timers.forEach(window.clearTimeout);
-  }, [allowed]);
+  }, [allowed, first]);
 
   if (!allowed) return null;
 
@@ -154,7 +156,7 @@ export default function VideoLayers() {
             muted
             loop
             playsInline
-            preload={i < FIRST ? "auto" : "metadata"}
+            preload={i < first ? "auto" : "metadata"}
             aria-hidden
           />
         ) : null,

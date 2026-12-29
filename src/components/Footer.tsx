@@ -4,6 +4,8 @@ import { useT, zoneKey } from "@/lib/i18n";
 import { DIVER_MODELS, type DiverModelEntry } from "@/lib/diverModelList";
 import { SITE } from "@/lib/site";
 import { ZONES } from "@/lib/zones";
+import { OPEN_SEARCH } from "@/lib/searchEvent";
+import InstallButton from "./InstallButton";
 import LaminaLogo from "./LaminaLogo";
 
 const ELSEWHERE = [
@@ -62,6 +64,14 @@ export default function Footer() {
             <li><a className={link} href="#field-guide">{t("foot.guide")}</a></li>
             <li><a className={link} href="#programme">{t("foot.programme")}</a></li>
             <li><a className={link} href="#finale">{t("foot.join")}</a></li>
+            <li>
+              <button type="button" className={`${link} text-start`} onClick={() => window.dispatchEvent(new Event(OPEN_SEARCH))}>
+                {t("search.open")} <kbd className="ms-1 rounded border border-pearl/30 px-1.5 text-[0.65rem]">/</kbd>
+              </button>
+            </li>
+            <li>
+              <InstallButton className={`${link} text-start`} />
+            </li>
           </ul>
         </nav>
 

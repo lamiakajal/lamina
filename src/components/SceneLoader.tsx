@@ -18,8 +18,22 @@ function hasWebGL(): boolean {
 export default function SceneLoader() {
   const [ok, setOk] = useState(false);
 
+  // the animals start once the page itself has loaded and the browser has a quiet moment, so the text
+  // and buttons can be used first and the browser is not busy with three.js while the page is still arriving
   useEffect(() => {
-    setOk(hasWebGL());
+    if (!hasWebGL()) return;
+    let timer = 0;
+    const go = () => {
+      const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      if (ric) ric(() => setOk(true), { timeout: 1200 });
+      else timer = window.setTimeout(() => setOk(true), 400);
+    };
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => {
+      window.removeEventListener("load", go);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   return (

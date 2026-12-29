@@ -13,6 +13,16 @@ const HOLD_MS = 6500; // the least time spent at each layer
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** Reads a text aloud in the page's language, if this device has a voice for it. Never a voice of another language. */
+const MALE_NAMES = /\b(male|man|daniel|alex|fred|david|mark|guy|ryan|christopher|eric|george|aaron|arthur|oliver|thomas|gordon|rishi|james|jorge|diego|luca|reed|rocko|ravi|hemant|bashkar|tanishaa? male|pradeep|yunyang|yunxi|stefan|conrad|killian|florian|jonas|markus|hans)\b/i;
+const FEMALE_NAMES = /\b(female|woman|samantha|karen|zira|hazel|susan|victoria|moira|tessa|fiona|allison|ava|joanna|kendra|kimberly|salli|amy|emma|siri|catherine|martha|nicky|libby|sonia|aria|jenny|michelle|natasha|clara|katja|amala|elsa|isabella|paola|alice|lekha|xiaoxiao|xiaoyi|huihui|yaoyao)\b/i;
+const isMale = (v: SpeechSynthesisVoice) => MALE_NAMES.test(v.name) && !FEMALE_NAMES.test(v.name);
+
+/** The voices of this language, with a man's voice first when the device has one (voices carry no gender, so it goes by name). */
+function pickVoice(all: SpeechSynthesisVoice[], lang: string): SpeechSynthesisVoice | undefined {
+  const same = all.filter((v) => v.lang.toLowerCase().startsWith(lang));
+  return same.find(isMale) ?? same.find((v) => !FEMALE_NAMES.test(v.name)) ?? same[0];
+}
+
 const VOICE_KEY = "lamina-voice";
 function savedVoice(): number {
   try {
@@ -27,13 +37,15 @@ function savedVoice(): number {
 function speak(text: string, lang: string, volume: number, onEnd: () => void): boolean {
   const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
   if (!synth) return false;
-  const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang));
+  const voice = pickVoice(synth.getVoices(), lang);
   if (!voice) return false;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.voice = voice;
   u.lang = voice.lang;
   u.rate = 0.95;
+  // a voice that is not known to be male is lowered a little, so the narrator sounds like a man on every device
+  u.pitch = isMale(voice) ? 1 : 0.75;
   u.volume = volume;
   u.onend = onEnd;
   u.onerror = onEnd;

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Lamina: an ocean descent" width="100%">
+  <img src="docs/banner.jpg" alt="Lamina: an ocean descent" width="100%">
 </p>
 
 <p align="center">
@@ -29,8 +29,44 @@ Scroll and the camera sinks. The light fades, the water calms, the pressure clim
 
 > Lamina is a concept project. The brand, the expedition and the programme in it are fictional. The animals, depths and pressures are real, rounded for storytelling.
 
+## Mockups
+
+These pictures are illustrations made from the site's own videos and animal photos by `scripts/make-readme-art.py`. They are not screenshots of the live site, but they show the same design. The certificate is drawn by the site's real code.
+
+<p align="center">
+  <img src="docs/mockups/hero-desktop.jpg" alt="Mockup: the home page at the surface, with the headline and the Guided dive button" width="100%">
+</p>
+<p align="center">
+  <img src="docs/mockups/midnight-desktop.jpg" alt="Mockup: the Midnight zone with an anglerfish and a glass card" width="100%">
+</p>
+<p align="center">
+  <img src="docs/mockups/phones.jpg" alt="Mockup: three phones showing the Guided dive, the live sea card with its chart and the dive log, and dive mode in the submarine" width="100%">
+</p>
+<p align="center">
+  <img src="docs/mockups/field-guide-desktop.jpg" alt="Mockup: the field guide with search, layer filters and animal cards" width="100%">
+</p>
+<p align="center">
+  <img src="docs/mockups/certificate.png" alt="The Dive Log certificate, as drawn by the site" width="70%">
+</p>
+
+## What is Lamina?
+
+**In plain words:** Lamina is a website you dive through. You scroll, and you sink from the sunny surface to the deepest trench, meeting real sea animals on the way. You can also play with it, but the main thing is the site itself.
+
+**Type:** an interactive, scroll-driven storytelling website and web app (also called an immersive web experience). It teaches ocean science, so it is *edutainment*: education that feels like play.
+
+| | |
+| --- | --- |
+| **Category** | Interactive storytelling site, educational web app, portfolio showcase |
+| **Not** | A shop, a blog or a social network. It is also not only a game: the dive plays itself, and you can take over if you like |
+| **Who it is for** | Curious people, students and teachers, and anyone who wants to see what the modern web can do |
+| **Works as** | A normal website, and an installable app (PWA) that also opens offline |
+| **Built with** | Next.js, React, TypeScript, Tailwind, three.js (React Three Fiber) and MongoDB |
+
 ## Contents
 
+- [What is Lamina?](#what-is-lamina)
+- [Mockups](#mockups)
 - [Highlights](#highlights)
 - [The five zones](#the-five-zones)
 - [Tech stack](#tech-stack)
@@ -61,8 +97,18 @@ Scroll and the camera sinks. The light fades, the water calms, the pressure clim
 - **Seven languages.** English, Bengali, Chinese, Arabic, Urdu, Italian and German. Each has its own address (`/`, `/bn`, `/zh`, `/ar`, `/ur`, `/it`, `/de`), is built in that language, and carries a translated title, description, `hreflang` links and sitemap entry. Arabic and Urdu read right to left.
 - **Tap, learn, collect.** Tap an animal in the water for its name and a note. The field guide has search, layer filters and a "seen" mark. A quiz tests what you met, and "Share my dive" draws a picture of your deepest point.
 - **Submarine mode.** Climb into a small submarine: the sea goes dark, you steer left and right, and a lamp with a battery lights a pool of water. Photograph an animal in the light to log it in the field guide.
-- **Live sea card.** The Sunlight zone shows the real sea surface temperature and wave height in the North Atlantic right now.
-- **Installable.** A web manifest, icons and a service worker let it be added to a home screen, with an offline page.
+- **Live sea card.** Pick the North Atlantic, the Bay of Bengal, the Mariana Trench or the Coral Triangle and see its real sea surface temperature and wave height right now, with a chart of temperature and pressure by depth that follows your scroll.
+- **Dive Log certificate.** Enter a name and download a PNG certificate with your deepest milestone, animals met and badges. It is drawn in the browser; nothing is uploaded.
+- **Dive mode.** A 3D diver (man or woman) or the submarine. The diver starts on autopilot and chases animals; steer by hand with keys, buttons, tap or mouse, and sprint with Shift.
+- **A page for every animal.** All 85 animals have their own address in all seven languages, tinted like the water of their layer, with a depth bar, previous and next links, a share card drawn for each one and structured data for search engines.
+- **Today in the ocean.** A new animal and a new fact every day, and a compare tool on every animal page.
+- **Top divers.** An anonymous leaderboard with made-up names: no account, no email.
+- **Daily missions.** Three small goals that change every day.
+- **Search from anywhere.** Press `/` or Ctrl+K to find an animal by name (in your language, in English or in Latin) or jump to a layer. Fully keyboard and screen-reader friendly.
+- **Guided dive.** A narrated descent, with a volume control and a male voice where the device has one.
+- **Zone arrivals.** Crossing into a new layer shows its number, name and depth range for a moment, and the light fades with depth.
+- **Resilient.** A broken scene, video or page never takes the site down: see [docs/ERRORS.md](docs/ERRORS.md).
+- **Installable.** A web manifest, icons, shortcuts and a service worker let it be added to a home screen, with an offline page and an "Install the app" button.
 - **Join form.** A short sign-up form backed by MongoDB, with demo mode when no database is configured.
 - **Made to be found.** Metadata, Open Graph and Twitter images, JSON-LD, sitemap, robots and a web manifest.
 - **Private sign-up list.** `/admin` lists sign-ups with search, behind Google or password sign-in. See [docs/ADMIN.md](docs/ADMIN.md).
@@ -162,6 +208,9 @@ Open http://localhost:3000.
 | `NEXT_PUBLIC_SITE_URL` | Public URL, used for canonical links, the sitemap and social previews. |
 | `ADMIN_EMAILS`, `ADMIN_PASSWORD`, `AUTH_SECRET` | Optional. Turn on the private sign-up list at `/admin`. See [docs/ADMIN.md](docs/ADMIN.md). |
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Optional. Adds "Continue with Google" to the admin login. |
+| `NEXT_PUBLIC_SENTRY_DSN` | Optional. Sends browser and server errors to Sentry with a tiny built-in sender. See [docs/ERRORS.md](docs/ERRORS.md). |
+| `CSP_ENFORCE` | Optional. Set to `1` to enforce the full Content-Security-Policy (it is report-only by default). See [docs/CSP.md](docs/CSP.md). |
+| `RESEND_API_KEY`, `MAIL_FROM` | Optional. Send a welcome email after sign-up. |
 
 ## Media pipeline
 
@@ -182,6 +231,8 @@ The script resizes images to WebP, copies the videos and writes `src/lib/media.g
 - Keyboard focus is visible. There is a skip link, the dive rail answers to arrow keys, Page Up/Down, Home and End, and screen readers hear each new ocean layer.
 - A Lighthouse check runs on every push (`.github/workflows/quality.yml`).
 - Page views are counted with Vercel Web Analytics, and real-world speed is measured with Vercel Speed Insights: no cookies, no personal data.
+- The diver, submarine, guided dive and animal card load after the page is up, and the 3D animals start once the browser is idle.
+- Errors are caught per feature, so one failure never blanks the page.
 - A device without WebGL still gets all of the content.
 
 Heavy 3D on a very old phone can still be slow. Real hardware is the thing to test.
@@ -194,6 +245,7 @@ Heavy 3D on a very old phone can still be slow. Real hardware is the thing to te
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run typecheck` | TypeScript check |
+| `npm test` | Unit tests (languages, species pages, search, telemetry, errors, certificate and more) |
 | `npm run media` | Process images and video from `media-src/` |
 
 ## Deployment
@@ -213,7 +265,7 @@ The site is deployed on Vercel. Import the repo, set `NEXT_PUBLIC_SITE_URL` (and
 - [x] Installable app, accessibility pass, sign-up list
 - [x] Performance pass on low-end phones
 - [ ] Real 3D models for the headline animals
-- [ ] Per-species pages
+- [x] Per-species pages, search and share cards
 
 ## Contributing
 

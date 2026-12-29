@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { auth, isAdmin, signOut } from "@/auth";
+import SignupStats from "@/components/admin/SignupStats";
 import { connectDB } from "@/lib/mongodb";
+import { signupStats } from "@/lib/signupStats";
 import { Signup } from "@/models/Signup";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +31,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     connected = false;
   }
 
+  const stats = signupStats(rows);
   const needle = q.toLowerCase();
   const shown = needle
     ? rows.filter((r) => [r.name, r.email, r.role, r.message ?? ""].some((v) => v.toLowerCase().includes(needle)))
@@ -62,6 +65,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         </p>
       ) : (
         <>
+          {rows.length > 0 && <SignupStats stats={stats} total={total} />}
           <form method="get" className="mt-8 flex gap-2" role="search">
             <label className="sr-only" htmlFor="q">
               Search sign-ups

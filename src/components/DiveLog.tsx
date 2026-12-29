@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { useT, type Key } from "@/lib/i18n";
 import { BADGES, getBadges, getServerBadges, subscribeBadges } from "@/lib/badges";
+import CertificateButton from "./CertificateButton";
 import Reveal from "./Reveal";
 
 /** A round medal: bright when earned, a grey outline with a lock when not. */
@@ -60,6 +61,7 @@ export default function DiveLog() {
             );
           })}
         </ul>
+        <CertificateButton />
         <p className="mt-6 text-xs text-pearl/75">{t("log.note")}</p>
       </div>
     </section>

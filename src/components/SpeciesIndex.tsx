@@ -37,7 +37,7 @@ function Card({ s: raw, index, legend, seen }: { s: Species; index: number; lege
         <figure className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl">
           {s.file && hasCreature(s.file) ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/creatures/${s.file}.webp`} alt={s.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-4" />
+            <img src={`/creatures/${s.file}.webp`} alt={s.name} width={800} height={600} loading="lazy" decoding="async" className="h-full w-full object-contain p-4" />
           ) : (
             <LaminaMark size={44} className="text-pearl/20" />
           )}
@@ -52,7 +52,7 @@ function Card({ s: raw, index, legend, seen }: { s: Species; index: number; lege
             hrefLang={lang}
             className="mt-3 inline-block font-mono text-[0.68rem] uppercase tracking-[0.16em] text-aqua underline-offset-4 hover:underline"
           >
-            {t("guide.more")}
+            {t("guide.more")}<span className="sr-only"> · {s.name}</span>
           </a>
         )}
       </Reveal>

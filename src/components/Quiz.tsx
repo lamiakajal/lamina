@@ -5,6 +5,7 @@ import { useT, zoneKey } from "@/lib/i18n";
 import { useSpeciesText } from "@/lib/i18n/content";
 import { hasCreature } from "@/lib/media";
 import { ZONES, type Species } from "@/lib/zones";
+import { Medal } from "./DiveLog";
 import Reveal from "./Reveal";
 
 const ROUNDS = 5;
@@ -52,6 +53,8 @@ export default function Quiz() {
   const [round, setRound] = useState<Question[] | null>(null);
   const [step, setStep] = useState(0);
   const [score, setScore] = useState(0);
+  // right or wrong for each question, shown as dots at the end
+  const [marks, setMarks] = useState<boolean[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
   const [best, setBest] = useState(0);
   const feedback = useRef<HTMLParagraphElement>(null);
@@ -61,6 +64,7 @@ export default function Quiz() {
     setRound(makeRound());
     setStep(0);
     setScore(0);
+    setMarks([]);
     setPicked(null);
     setBest(readBest());
   };
@@ -72,6 +76,7 @@ export default function Quiz() {
     if (picked !== null) return;
     setPicked(key);
     if (right) setScore((s) => s + 1);
+    setMarks((m) => [...m, right]);
     // the feedback line is announced, so keep it in view on small screens
     window.setTimeout(() => feedback.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
   };
@@ -134,7 +139,7 @@ export default function Quiz() {
                 {q.kind === "layer" ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/creatures/${q.answer.file}.webp`} alt="" decoding="async" className="h-36 w-full max-w-[14rem] object-contain" />
+                    <img src={`/creatures/${q.answer.file}.webp`} alt="" width={800} height={600} decoding="async" className="h-36 w-full max-w-[14rem] object-contain" />
                     <p className="font-display text-2xl">{tr(q.answer).name}</p>
                   </>
                 ) : (
@@ -185,7 +190,19 @@ export default function Quiz() {
 
           {finished && (
             <div role="status">
-              <p className="font-display text-4xl">{t("quiz.score", { a: score, b: ROUNDS })}</p>
+              <div className="flex items-center gap-4">
+                <Medal on={score >= 4} size={64} />
+                <p className="font-display text-4xl">{t("quiz.score", { a: score, b: ROUNDS })}</p>
+              </div>
+              <ul className="mt-4 flex gap-2" aria-hidden>
+                {marks.map((ok, i) => (
+                  <li
+                    key={i}
+                    className={`quiz-dot h-3.5 w-3.5 rounded-full ${ok ? "bg-aqua shadow-[0_0_12px_rgba(111,227,212,0.8)]" : "bg-rose-300/70"}`}
+                    style={{ animationDelay: `${i * 110}ms` }}
+                  />
+                ))}
+              </ul>
               <p className="mt-3 text-pearl/92">{score >= 4 ? t("quiz.v.high") : score >= 2 ? t("quiz.v.mid") : t("quiz.v.low")}</p>
               <p className="mt-2 font-mono text-xs text-pearl/80">{t("quiz.best", { a: best, b: ROUNDS })}</p>
               <button type="button" onClick={start} className="mt-6 rounded-full border border-white/60 px-6 py-3 font-mono text-xs uppercase tracking-[0.18em] text-pearl transition hover:bg-white/15">

@@ -1,0 +1,37 @@
+name: Browser test
+
+# Starts the built site and walks through it in a real browser (tests-e2e/smoke.mjs).
+# It is allowed to fail for now, so a flaky run never blocks a push. Once it has been green
+# for a while, delete the "continue-on-error" line and it becomes a real gate.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      # installed here, not in package.json, so the lock file stays as it is
+      - run: npm install --no-save playwright@1.49.1
+      - run: npx playwright install --with-deps chromium
+      - name: Start the site
+        run: |
+          npm start &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/ >/dev/null && exit 0; sleep 1; done
+          echo "the site did not start" && exit 1
+      - run: node tests-e2e/smoke.mjs
+        env:
+          BASE_URL: http://localhost:3000

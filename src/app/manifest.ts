@@ -13,6 +13,11 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "any",
     background_color: "#03080d",
     theme_color: "#03080d",
+    // long-press the installed icon for these
+    shortcuts: [
+      { name: "Field guide", url: "/#field-guide" },
+      { name: "Quiz", url: "/#quiz" },
+    ],
     categories: ["education", "entertainment"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

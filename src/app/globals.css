@@ -336,3 +336,124 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .attract, .attract-ring { animation: none; }
 }
+
+/* slow drifting of the sunlight shafts; still when motion is reduced */
+.depth-rays {
+  animation: depth-rays-drift 18s ease-in-out infinite alternate;
+}
+@keyframes depth-rays-drift {
+  from { transform: translateX(-3%); }
+  to { transform: translateX(3%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .depth-rays { animation: none; }
+}
+
+/* Moving between the home page and an animal's page: the pages fade into each other instead of flashing.
+   Browsers that cannot do this (older Firefox and Safari) simply load the page as before. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root) {
+  animation: 200ms ease-in both page-out;
+}
+::view-transition-new(root) {
+  animation: 380ms ease-out both page-in;
+}
+@keyframes page-out {
+  to { opacity: 0; }
+}
+@keyframes page-in {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* small touches of feel: buttons give a little under the finger, and headings break into balanced lines */
+button:not(:disabled):active,
+a.rounded-full:active {
+  scale: 0.97;
+}
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+/* marine snow on the animal pages: two layers of tiny dots drifting down, made of gradients so there are no images */
+.species-snow {
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, rgba(255,255,255,.5), transparent),
+    radial-gradient(1px 1px at 90px 120px, rgba(255,255,255,.4), transparent),
+    radial-gradient(2px 2px at 160px 70px, rgba(255,255,255,.35), transparent),
+    radial-gradient(1px 1px at 230px 190px, rgba(255,255,255,.5), transparent);
+  background-size: 260px 220px;
+  opacity: 0.55;
+  animation: snow-fall 26s linear infinite;
+}
+@keyframes snow-fall {
+  to { background-position: 0 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .species-snow { animation: none; }
+}
+
+/* the quiz result: the five dots pop in one after another */
+.quiz-dot {
+  animation: dot-pop 420ms cubic-bezier(.2,1.4,.4,1) both;
+}
+@keyframes dot-pop {
+  from { transform: scale(0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiz-dot { animation: none; }
+}
+
+/* a link inside a sentence must not rely on colour alone (Lighthouse accessibility) */
+p a,
+li > a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* the layer name that appears when the dive enters a new zone */
+.zone-banner {
+  animation: zone-banner 2.4s ease both;
+}
+@keyframes zone-banner {
+  0% { opacity: 0; transform: translateY(16px) scale(0.98); letter-spacing: 0.04em; }
+  22% { opacity: 1; transform: none; }
+  78% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zone-banner { animation: zone-banner-fade 2.4s ease both; }
+  @keyframes zone-banner-fade { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } }
+}
+
+/* the search box that opens with / or Ctrl+K */
+.search-pop {
+  animation: search-pop 0.18s ease both;
+}
+@keyframes search-pop {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-pop { animation: none; }
+}
+
+/* touch screens: no 300 ms wait before a tap, no grey flash, and bigger targets for the small footer links */
+button, a, summary, [role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (pointer: coarse) {
+  footer a, footer button {
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+}
