@@ -62,7 +62,7 @@ function Swimmer({ woman }: { woman: boolean }) {
   const lampRef = useRef(true);
   // where a tap sent the diver (screen pixels), and how it is turned and which way the scroll is moving
   const target = useRef<{ x: number; y: number } | null>(null);
-  const nav = useRef({ theta: 0, yaw: 0, heading: 0, sign: 1, dd: 0, last: null as number | null });
+  const nav = useRef({ theta: 0, yaw: 0, heading: 0, sign: 1, dd: 0, last: null as number | null, swimming: false });
   const suitRef = useRef<Suit>(suitAt(depthAt(store.current)));
   const [suit, setSuit] = useState<Suit>(suitRef.current);
   // a real 3D model, when there is one for this diver and the device is not in light mode
@@ -314,22 +314,25 @@ function Swimmer({ woman }: { woman: boolean }) {
           const ty = Math.min(Y_MAX, Math.max(Y_MIN, tg.y / h));
           if (Math.hypot((tx - s.x) * 0.5 * w, (ty - s.y) * h) < 46) target.current = null;
           else {
-            ix = Math.max(-1, Math.min(1, (tx - s.x) * 5));
-            iy = Math.max(-1, Math.min(1, (ty - s.y) * 5));
+            // push toward the target and brake with the current speed, so it glides in and settles instead of rushing past
+            ix = Math.max(-1, Math.min(1, (tx - s.x) * 3 - s.vx * 1.2));
+            iy = Math.max(-1, Math.min(1, (ty - s.y) * 3 - s.vy * 1.2));
           }
         } else {
           // while the page scrolls the diver sinks a little lower, and rises a little when it scrolls back
           const rest = diving ? 0.64 : rising ? 0.36 : 0.5;
-          iy = Math.max(-0.6, Math.min(0.6, (rest - s.y) * 3));
+          iy = Math.max(-0.6, Math.min(0.6, (rest - s.y) * 3 - s.vy * 1.2));
         }
       }
       const moving = keyed || !!tg || diving || rising;
       const boost = hd.b && !s.empty;
-      const sp = boost ? 1.9 : 1;
-      s.vx += ix * 3.4 * sp * dt;
-      s.vy += iy * 1.7 * sp * dt;
-      s.vx *= Math.pow(0.05, dt);
-      s.vy *= Math.pow(0.05, dt);
+      // gentle push and little drag: the diver speeds up slowly, glides, and slows down slowly (about 0.6 s either way)
+      const sp = boost ? 1.7 : 1;
+      s.vx += ix * 1.1 * sp * dt;
+      s.vy += iy * 0.8 * sp * dt;
+      const drag = Math.exp(-1.6 * dt);
+      s.vx *= drag;
+      s.vy *= drag;
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       if (Math.abs(s.x) > 0.86) {
@@ -345,7 +348,9 @@ function Swimmer({ woman }: { woman: boolean }) {
       // body direction: floating looks straight at the viewer; swimming leans the head the way it goes
       const dx = s.vx * 0.5 * w;
       const dy = s.vy * h + (diving ? 240 : rising ? -240 : 0);
-      const swim = !s.empty && Math.hypot(dx, dy) > 70;
+      // starts swimming above one speed and stops below a lower one, so it does not flicker between the two
+      const swim = !s.empty && Math.hypot(dx, dy) > (n.swimming ? 40 : 70);
+      n.swimming = swim;
       if (Math.abs(dx) > 25) n.sign = dx > 0 ? 1 : -1;
       let thetaGoal = 0;
       let yawGoal = 0;
@@ -354,11 +359,11 @@ function Swimmer({ woman }: { woman: boolean }) {
         thetaGoal = Math.abs(dx) < 25 ? n.sign * Math.min(Math.abs(raw), MAX_LEAN) : Math.max(-MAX_LEAN, Math.min(MAX_LEAN, raw));
         yawGoal = n.sign * SIDE_TURN;
       }
-      n.theta += (thetaGoal - n.theta) * Math.min(1, dt * 5);
-      n.yaw += (yawGoal - n.yaw) * Math.min(1, dt * 5);
+      n.theta += (thetaGoal - n.theta) * Math.min(1, dt * 3);
+      n.yaw += (yawGoal - n.yaw) * Math.min(1, dt * 3);
       // the picture divers tip their head up or down with the way they swim, at most about 55 degrees
       const headGoal = swim ? Math.max(-0.95, Math.min(0.95, Math.atan2(dy, Math.max(Math.abs(dx), 60)))) : 0;
-      n.heading += (headGoal - n.heading) * Math.min(1, dt * 4);
+      n.heading += (headGoal - n.heading) * Math.min(1, dt * 2.5);
       pose.theta = n.theta;
       pose.yaw = n.yaw;
       pose.heading = n.heading;

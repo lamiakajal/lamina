@@ -155,18 +155,19 @@ function Rig({ cfg, onReady }: { cfg: DiverModelEntry; onReady: () => void }) {
 
     const t = state.clock.elapsedTime;
     // screen angle is clockwise, three.js turns counter-clockwise, hence the minus
-    root.rotation.z = -pose.theta + (pose.swim ? Math.sin(t * 6) * 0.04 : 0);
+    root.rotation.z = -pose.theta + (pose.swim ? Math.sin(t * 2.4) * 0.03 : 0);
     // floating, the diver faces the viewer and only sways a little
     turn.rotation.y = pose.yaw + (pose.swim ? 0 : Math.sin(t * 0.8) * 0.12);
 
     // kicking: the legs swing against each other, the knees bend, the arms swing the other way
     const step = Math.min(dt, 0.05);
-    rig.power += ((pose.swim ? (pose.boost ? 1.5 : 1) : 0) - rig.power) * Math.min(1, step * 6);
-    rig.phase += step * (1.6 + rig.power * 6);
+    // the effort eases in and out, and the kick is a slow, steady stroke (about 0.7 per second at a normal pace)
+    rig.power += ((pose.swim ? (pose.boost ? 1.4 : 1) : 0) - rig.power) * Math.min(1, step * 2.2);
+    rig.phase += step * (1.1 + rig.power * 3.3);
     const p = rig.phase;
-    const kick = 0.1 + 0.5 * rig.power;
-    const bend = 0.12 + 0.4 * rig.power;
-    const armSwing = 0.08 + 0.32 * rig.power;
+    const kick = 0.1 + 0.42 * rig.power;
+    const bend = 0.12 + 0.34 * rig.power;
+    const armSwing = 0.08 + 0.26 * rig.power;
     const side = 0.1 + 0.05 * Math.sin(p * 0.5);
     limbs.legL?.move(Math.sin(p) * kick, 0.03);
     limbs.legR?.move(-Math.sin(p) * kick, -0.03);
